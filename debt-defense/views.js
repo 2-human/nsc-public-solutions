@@ -1,6 +1,6 @@
 /* Layout only: every word lives in data/ (HUB_DATA). A page or a showcase shows one thing at a time; what explains it opens in the
  * chassis drawer (the library's detail-drawer): info:<key> a text, more:<showcase> how it works, who:<journey> the person,
- * step:<journey>-<n> the screen, stage:<n> a status, guide:<role> a way through the proposal. The drawer stays when a link opens
+ * link:<id> and platform:<id> the map of the connections (data.js), step:<journey>-<n> the screen, stage:<n> a status, guide:<role> a way through the proposal. The drawer stays when a link opens
  * another page; the icon at the top right puts it away and brings it back. */
 (function () {
   var H = Hub, esc = H.esc;
@@ -156,7 +156,7 @@
   };
   H.xl.reached = reached;
   /* a text somebody asked for. A stage is left out: choosing it is announced above */
-  var KINDS = { info: 'details', more: 'how_this_works', who: 'person', step: 'screen', guide: 'guide' };
+  var KINDS = { info: 'details', more: 'how_this_works', who: 'person', step: 'screen', guide: 'guide', campaign: 'details', link: 'details', platform: 'details' };
   function opened(ref) {
     var i = ref.indexOf(':'), kind = KINDS[ref.slice(0, i)], id = ref.slice(i + 1), n = /^step:.*-(\d+)$/.exec(ref); if (!kind) return;
     tell('open', { page_zone: 'overlay', component_type: 'drawer', component_name: kind, element_type: 'panel', element_name: name(n ? id.replace(/-\d+$/, '') : id), element_position: n ? +n[1] : undefined });

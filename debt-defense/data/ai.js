@@ -180,12 +180,49 @@
     rules: 'We would not use the prospecting agent to write to people who have been sued, because rules on attorney solicitation apply. It can help you reach partners, such as HR teams. The chat in the demo website uses fixed questions and no AI. The customer agent would be a later step, after your attorneys have approved its sources.'
   };
 
+  /* "How AI is connected": a second map, drawn by data.js. The five platforms, the states and the drawer words come from data/data.js.
+   * What works was tried on 24 December 2026 with Claude (tools/proposal/README.md). `on`: the lines a job uses. */
+  M.aimap = {
+    route: '/ai/connected', ui: { safe: 'Click a box or a line to read about it.' }, badge: '',
+    title: 'How AI is connected',
+    lede: 'You ask, the AI app reads your platforms, and it writes only what you approve.',
+    map: 'Map of the AI app, your platforms and your approval', watch: 'Watch this job',
+    pickTitle: 'Job', pick: [['all', 'All lines'], ['review', 'Account review'], ['morning', 'Monday report'], ['content', 'New pages'], ['cleanup', 'Contact cleanup']],
+    jobs: {
+      all: { text: 'Choose a job to see which lines it uses.' },
+      review: { text: 'It reads the account, counts what is missing, and turns the fixes you approve into tasks and lists.', go: '/ai/review', on: ['ask', 'answer', 'readHub', 'plan', 'tasks'] },
+      morning: { text: 'It compares last week\'s ad costs with signed agreements. The changes you approve become tasks for whoever runs the ads.', go: '/ai/morning', on: ['ask', 'answer', 'readAds', 'readHub', 'plan', 'tasks'] },
+      content: { text: 'It compares what people search for with the pages you have. The pages you choose are written as drafts.', go: '/ai/content', on: ['ask', 'answer', 'readGsc', 'readHub', 'plan', 'drafts'] },
+      cleanup: { text: 'It sorts every contact and gives a reason. After your approval it marks them and prepares the lists.', go: '/ai/cleanup', on: ['ask', 'answer', 'readHub', 'plan', 'tasks'] }
+    },
+    platforms: {
+      you: { name: 'You', owner: 'Someone at your firm', text: 'Every job starts with a question from a person who has a HubSpot user of their own. The AI app sees only what that person may see.', go: [['/ai/review', 'Watch a review']] },
+      app: { name: 'Your AI app', by: ['claude', 'openai'], owner: 'Claude, ChatGPT or another app you choose', text: 'It takes your question, looks up the answer in the platforms you connected, and suggests what to do. HubSpot has an official connection for both Claude and ChatGPT. What each can do differs and changes often, so we check it before you choose.', go: [['/ai/review', 'Watch a review'], ['/ai/morning', 'The Monday report']] },
+      ok: { name: 'You approve', owner: 'A person at your firm', text: 'We set the connection to ask first. The app shows each change, and nothing is written until you say yes. That setting belongs to the AI app, so we also limit what its HubSpot user may change.', go: [['/ai/content', 'Approve a page yourself']] }
+    },
+    links: {
+      ask: ['you', 'app', 'Question', 'works', 'What you want to know or have done, in plain words.', 'Whenever you ask. The app doesn\'t start by itself.', 'We used Claude to build much of the demo, one request at a time.'],
+      answer: ['app', 'you', 'Answer', 'works', 'The answer, the places it was found, and suggestions for what to do.', 'Usually within minutes.', 'Claude answered from the demo\'s own accounts. Someone still has to check the answers, because AI can sound certain and be wrong.'],
+      plan: ['app', 'ok', 'Plan', 'works', 'The list of changes it would like to make, with a reason for each.', 'Before anything is written.', 'North Star approved the changes before they were made in the demo account.'],
+      readAds: ['ads', 'app', 'Costs', 'works', 'Campaigns, costs, clicks and the words people searched for.', 'When a question needs it.', 'Claude read the seven campaigns in the demo account. All are paused, so there are no costs in it.'],
+      readGa: ['ga', 'app', 'Visits', 'ready', 'Visits, where they came from, and the events on your website. No names.', 'When a question needs it.', 'Claude can open the demo\'s Analytics. The report it asked for was still empty.'],
+      readGsc: ['gsc', 'app', 'Search words', 'yours', 'What people typed before one of your pages appeared in Google\'s unpaid results.', 'When a question needs it.', 'Not connected to an AI app in the demo, because the demo website is kept out of Google.'],
+      readHub: ['hub', 'app', 'Records', 'works', 'Leads, deals, debts, tasks, saved reports and the pages of your website, as far as your user may see them. Fields marked as sensitive stay closed unless a super admin opens them.', 'When a question needs it.', 'Claude reads the demo account through a key with limited rights. In your project you sign in with your own HubSpot user.'],
+      tasks: ['ok', 'hub', 'Tasks', 'works', 'Tasks, notes, lists and changes to records. The official connections can\'t delete anything.', 'After your yes.', 'Claude created the demo\'s fields, stages and invented clients after we approved them.'],
+      drafts: ['ok', 'web', 'Drafts', 'works', 'New pages and articles, as drafts. An attorney reads them and marketing publishes.', 'After you choose the subjects.', 'Claude prepared the demo\'s 57 pages as drafts. They went public after our approval.']
+    },
+    about: ['The other map shows data that moves by itself, day and night. An AI app moves nothing until someone asks, which is why it has a map of its own.', 'It reads from several platforms and writes to one place. Tasks, lists and drafts all end up in HubSpot, where your team already works. Your Google accounts are only read.'],
+    note: 'HubSpot\'s own agents aren\'t on this map. They work inside HubSpot and need no connection.',
+    needs: ['An AI app on a plan that allows these connections. Claude needs a paid plan.', 'A HubSpot super admin who approves the connection.', 'A separate connection for each Google platform. We set these up to read only.'],
+    rules: 'Your attorneys decide what an AI app may read before anyone connects it. We write that down first.'
+  };
+
   /* the introduction page, drawn by views.js like the other pages */
   var P = D.parts;
   D.pages['/ai'] = {
     title: 'AI apps and agents',
-    lede: 'Six jobs to try. You approve or decline along the way, as you would in real life. The conversations are simulations.',
-    body: P.go([['/ai/review', 'Review the whole account', 'Find a missing deadline or a forgotten lead.'], ['/ai/move', 'Move from your current system', 'Match old statuses to new stages.'], ['/ai/morning', 'The Monday report', 'Last week\'s ad costs beside signed agreements.'],
+    lede: 'A map and six jobs to try. You approve or decline along the way, as you would in real life. The conversations are simulations.',
+    body: P.go([['/ai/connected', 'How AI is connected', 'What an AI app reads, and what waits for your yes.'], ['/ai/review', 'Review the whole account', 'Find a missing deadline or a forgotten lead.'], ['/ai/move', 'Move from your current system', 'Match old statuses to new stages.'], ['/ai/morning', 'The Monday report', 'Last week\'s ad costs beside signed agreements.'],
         ['/ai/content', 'From a question to a page', 'Drafts in HubSpot, with notes for your attorney.'], ['/ai/cleanup', 'A clean contact list', 'Every contact sorted, with a reason.'], ['/ai/agents', 'HubSpot\'s own agents', 'A late chat, a client call, a field and a returned payment.']]) +
       P.ask([['ai-kinds', 'Automation, an agent or an AI app?'], ['ai-connect', 'How your AI app reaches HubSpot'], ['ai-before', 'What we set up before anyone connects'], ['ai-cost', 'What it costs'], ['ai-real', 'What is real here?'], ['ai-words', 'A few terms']])
   };

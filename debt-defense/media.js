@@ -170,6 +170,35 @@
     act: function (el, s, w, a, arg) { if (a === 'pick') s.by = arg; this.draw(el, s, w); }
   };
 
+  /* ---- one campaign, or all of them, step by step (numbers in data/results.js) ---- */
+  function results() { return window.HUB_DATA.adResults; }
+  function campaign(id) { return results().campaigns.filter(function (c) { return c.id === id; })[0]; }
+  function n0(v) { return v.toLocaleString('en-US'); }
+  kinds.clients = {
+    start: function (s) { s.of = s.of || 'all'; },
+    draw: function (el, s, w) {
+      var r = s.of === 'all' ? results().all : campaign(s.of), c = r.steps;
+      el.querySelector('.md-stage').innerHTML = '<div class="md-res"><p class="md-res__say" aria-live="polite">' + esc(fill(w.say, { inquiries: n0(c[0]), clients: n0(c[4]) })) + '</p><h5>' + esc(fill(w.spent, { spend: money(r.spend), clicks: n0(r.clicks), each: money(r.spend / r.clicks) })) + '</h5><div class="md-bars">' +
+        c.map(function (v, i) { return '<div class="md-bar" tabindex="0"><span>' + esc(w.steps[i]) + '</span><div><i style="width:' + (v / c[0] * 100).toFixed(1) + '%"></i><b>' + n0(v) + ' <small>' + esc(fill(w.each, { v: money(r.spend / v) })) + '</small></b></div><div class="md-tip" role="tooltip"><span>' + esc(w.tip[0]) + '</span><b>' + money(r.spend / v) + '</b>' + (i ? '<span>' + esc(w.tip[1]) + '</span><b>' + Math.round(v / c[i - 1] * 100) + '%</b>' : '') + '</div></div>'; }).join('') + '</div>' +
+        '<p class="md-fine">' + esc(w.sample) + '</p>' + (s.of === 'all' ? '' : '<p class="md-more">' + H.xl.opener('campaign:' + s.of, w.more) + '</p>') + '</div>';
+    },
+    act: function (el, s, w, a, arg) { if (a === 'pick') s.of = arg; this.draw(el, s, w); }
+  };
+  function numbers(list, head) {   /* [name, number, number ...] one under the other, so it reads in a narrow drawer */
+    return list.map(function (r) { return '<h3>' + esc(r[0]) + '</h3><dl class="xl-sides xl-sides--n">' + head.map(function (h, i) { return '<div><dt>' + esc(h) + '</dt><dd>' + esc(r[i + 1]) + '</dd></div>'; }).join('') + '</dl>'; }).join('');
+  }
+  H.drawer('campaign', function (id) {
+    var c = campaign(id), w = W().clients; if (!c) return null;
+    function tab(k, i, html) { return [k, w.tabs[i], '<div class="xl-read">' + html + '<p class="md-fine">' + esc(w.sample) + '</p></div>']; }
+    return { title: c.name, sub: w.title, tabs: [
+      tab('groups', 0, numbers(c.groups.map(function (g) { return [g[0], money(g[1]), g[2], g[3]]; }), w.groupHead)),
+      tab('words', 1, '<table class="md-t md-t--n"><tr><th></th>' + w.wordHead.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>' + c.words.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>'; }).join('') + '</table>'),
+      tab('lost', 2, '<dl class="xl-sides xl-sides--n">' + c.lost.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl><p>' + esc(w.lostNote) + '</p>')] };
+  });
+  H.xl.tabs.clients = function (w) {
+    return [w.stepsTab, w.record.map(function (r) { return '<h3>' + esc(r[0]) + '</h3><dl class="xl-sides"><div><dt>' + esc(w.when) + '</dt><dd>' + esc(r[1]) + '</dd></div><div><dt>' + esc(w.event) + '</dt><dd><code>' + esc(r[2]) + '</code></dd></div></dl>'; }).join('')];
+  };
+
   /* ---- a conversation with an AI assistant beside a HubSpot screen (words in data/ai.js) ---- */
   kinds.ai = {
     run: function (s, w) { return w.paths ? w.paths[s.path] : w; },
@@ -217,10 +246,13 @@
   };
 
   /* ---- pages ---- */
-  var KIND = { google: 'ads', meta: 'ads', linkedin: 'ads', social: 'social', inbox: 'inbox', results: 'results', review: 'ai', move: 'ai', morning: 'ai', content: 'ai', cleanup: 'ai', agents: 'ai' };
+  var KIND = { google: 'ads', meta: 'ads', linkedin: 'ads', social: 'social', inbox: 'inbox', results: 'results', clients: 'clients', review: 'ai', move: 'ai', morning: 'ai', content: 'ai', cleanup: 'ai', agents: 'ai' };
+  /* a screen of its own, drawn in another file: data.js */
+  H.xl.screen = function (key, kind) { kinds[key] = kind; KIND[key] = key; };
+  H.xl.strip = strip;
   function page(key) {
     var w = W()[key];
-    return '<div class="xl-page xl-page--wide">' + H.xl.head(esc(w.title) + ' <span class="xl-badge md-sim">' + esc(U().sim) + '</span>', esc(w.lede), H.xl.opener('more:' + key, window.HUB_DATA.words.about)) + '<div class="pt md" data-media="' + key + '">' +
+    return '<div class="xl-page xl-page--wide">' + H.xl.head(esc(w.title) + (w.badge === '' ? '' : ' <span class="xl-badge md-sim">' + esc(U().sim) + '</span>'), esc(w.lede), H.xl.opener('more:' + key, window.HUB_DATA.words.about)) + '<div class="pt md" data-media="' + key + '">' +
       (w.pick ? H.xl.pick('data-md', w.pickTitle, w.pick.map(function (x) { return ['pick:' + x[0], x[1]]; })) : '') +
       '<div class="' + (KIND[key] === 'ads' || key === 'social' ? 'pt-stage ' : '') + 'md-stage"></div><p class="xl-st__key">' + esc((w.ui || U()).safe) + '</p></div>' + H.xl.foot(w.route) + '</div>';
   }

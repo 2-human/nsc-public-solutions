@@ -8,6 +8,9 @@
   var J = { first: 'Jordan', last: 'Ellis', name: 'Jordan Ellis', phone: '(212) 555-0147', email: 'jordan.ellis@example.com' };
   var M = { first: 'Morgan', last: 'Reyes', name: 'Morgan Reyes', email: 'morgan.reyes@example.com', job: 'HR manager', company: 'Harbor Pine Logistics', phone: '(212) 555-0171' };
   var SITE = '/debt-lawsuit-respond-on-time';
+  /* invented Google results, the same numbers on both result pages: ads/build-results.py, through tools/proposal/build.py */
+  var G = D.adResults;
+  function google(i) { var c = G.campaigns[i]; return ['Google · ' + c.name, c.spend, c.clicks, c.steps[0], c.steps[4]]; }
   var PRO = '<span class="xl-badge">Marketing Hub Professional</span>';
 
   /* what HubSpot sends back to the ad platform as a person moves forward */
@@ -28,7 +31,7 @@
   D.media = {
     ui: {
       back: '← Back', restart: 'Start again', sim: 'Simulation', simHub: 'Simulated HubSpot screen', stepOf: 'Step {n} of {t}',
-      safe: 'A simulation with invented people. No ad account is connected, and nothing you press or type is sent.',
+      safe: 'A simulation with invented people. No ad is running, and nothing you press or type is sent.',
       names: { name: 'Name', phone: 'Phone', email: 'Email', debt: 'Total debt' },
       saved: 'What HubSpot knows', about: 'About this person', activity: 'Activity', task: 'Next task',
       sponsored: 'Sponsored', submit: 'Submit', next: 'Next', required: 'Prefilled'
@@ -186,17 +189,39 @@
     },
 
     results: {
-      route: '/media/results',
+      route: '/data/results',
       title: 'What each ad cost',
-      lede: 'The same five campaigns, compared in three ways.',
+      lede: 'Five campaigns, compared in three ways.',
       pickTitle: 'Compare the cost of',
       pick: [['cpc', 'A click'], ['cpi', 'An inquiry'], ['cpa', 'A client']],
       say: { cpc: 'The Facebook ad to the website has the cheapest clicks.', cpi: 'The instant form has the cheapest inquiries, because it is so quick to send.', cpa: 'The Google campaign about lawsuits has the cheapest clients, although its clicks cost the most.' },
-      head: ['Campaign', 'Spent', 'Clicks', 'Inquiries', 'Clients', 'Cost per client'], low: 'Lowest', chart: 'Cost for each campaign, lowest first', sample: 'Invented numbers for one sample month. They show how the report works, not what to expect.',
-      rows: [['Google · Respond in time', 6200, 410, 62, 11], ['Google · Stop the calls', 3100, 390, 41, 4], ['Meta · Court papers, website', 2400, 1180, 38, 4], ['Meta · Court papers, instant form', 1800, 640, 72, 2], ['LinkedIn · HR teams', 900, 75, 9, 1]],
+      head: ['Campaign', 'Spent', 'Clicks', 'Inquiries', 'Clients', 'Cost per client'], low: 'Lowest', chart: 'Cost for each campaign, lowest first', sample: 'Invented numbers for 13 sample weeks. They show how the report works, not what to expect.',
+      rows: [google(0), google(1), ['Meta · Court papers, website', 3600, 1770, 57, 5], ['Meta · Court papers, instant form', 2700, 960, 108, 3], ['LinkedIn · HR teams', 1350, 112, 13, 1]],
       about: ['HubSpot reads the costs from your ad accounts. Inquiries are contacts with a source, and a client is counted for the ad that started it when the first payment clears.', 'With these numbers you can move money to the campaigns that bring clients, and explain the decision.'],
       note: 'Phone calls need call tracking that is connected to HubSpot. Without it, a caller has a source only when someone on your team records it.',
       needs: ['Costs and results by campaign: the ads tool, in every HubSpot edition.', 'Reports that give credit to several ads for one client: Marketing Hub Professional or higher.', 'Results sent back to the platforms: Marketing Hub Starter or higher. The edition sets how many kinds of results you can send.']
+    },
+
+    clients: {
+      route: '/data/clients',
+      title: 'From click to client',
+      lede: 'What happened to the people who came from seven Google campaigns, up to the first payment.',
+      pickTitle: 'Show', all: 'All seven',
+      pick: [['all', 'All seven']].concat(G.campaigns.map(function (c) { return [c.id, c.name]; })),
+      say: '{inquiries} people asked for help, and {clients} became clients.', spent: '{spend} spent on {clicks} clicks, {each} a click',
+      steps: ['Asked for help', 'Fits what the firm does', 'Qualified by intake', 'Agreement sent', 'First payment cleared'],
+      each: '{v} each', tip: ['Cost for each', 'Of the step before'],
+      more: 'Search words and reasons',
+      sample: 'Invented numbers for 13 sample weeks. They show how the report works, not what to expect.',
+      tabs: ['Ad groups', 'Search words', 'Why some did not qualify'], groupHead: ['Spent', 'Inquiries', 'Clients'], wordHead: ['Clicks', 'Inquiries'],
+      lostNote: 'Intake picks the reason in HubSpot when it closes an inquiry. If many people are turned away for the same reason, the ad or its page may need to say more.',
+      stepsTab: 'Each step',
+      record: [['Asked for help', 'The website form is sent, or the chat has a name and a way to reach the person.', 'generate_lead'], ['Fits what the firm does', 'The answers say $6,000 or more, unsecured, in a state the firm serves. HubSpot marks this without anyone looking.', 'marketing_qualify_lead'],
+        ['Qualified by intake', 'A person has called and moved the inquiry to Qualified.', 'qualify_lead'], ['Agreement sent', 'The deal reaches Agreement sent.', 'send_contract'], ['First payment cleared', 'The deal reaches First payment cleared.', 'close_convert_lead']],
+      when: 'Recorded when', event: 'Name in Google Analytics',
+      about: ['Google knows what a click cost. HubSpot knows who called, who qualified and who paid. The link that opened the website carries the campaign, the ad group and the search words, and HubSpot keeps them on the person\'s record, so the two can be read together.', 'An ad can bring many inquiries and few clients. You see that here at the step where people drop out.'],
+      note: 'The cost of a click and of an inquiry sits near averages LocaliQ published for legal and bankruptcy ads in the United States, measured in 2022 and 2023. Everything after the inquiry is our own invention. The ads have never been shown.',
+      needs: ['An active Google Ads account that belongs to your firm.', 'The pipelines and the website from this proposal. Each step is recorded while intake does its normal work.', 'The steps can also go to Google Analytics, and from there to Google Ads. We set that up in your accounts.']
     }
   };
 
@@ -204,12 +229,12 @@
   var P = D.parts;
   D.pages['/media'] = {
     title: 'Ads, social and messages',
-    lede: 'You see each ad or message from both sides, the person\'s and your team\'s. These six are simulations, because the demo firm has no ad accounts.',
+    lede: 'You see each ad or message from both sides, the person\'s and your team\'s. These are simulations, because the demo firm doesn\'t advertise. What the ads cost and bring in is under "Data and reporting".',
     body: P.go([['/media/google', 'Google ads', 'Your website, or a form that opens on Google.'], ['/media/meta', 'Facebook and Instagram ads', 'The same ad with your website or a form in the app.'], ['/media/linkedin', 'LinkedIn ads', 'For HR teams and others who could send you clients.'],
-        ['/media/social', 'Posts and comments', 'One calendar for every page, and one list of comments.'], ['/media/inbox', 'WhatsApp and Messenger', 'Answered in the same inbox as the website chat.'], ['/media/results', 'What each ad cost', 'Per click, per inquiry and per client.']]) +
+        ['/media/social', 'Posts and comments', 'One calendar for every page, and one list of comments.'], ['/media/inbox', 'WhatsApp and Messenger', 'Answered in the same inbox as the website chat.']]) +
       P.ask([['media-real', 'What is real here?'], ['media-connect', 'What each connection brings into HubSpot'], ['media-words', 'A few terms']])
   };
-  D.info['media-real'] = ['What is real here?', P.p('The demo website that opens after a click is real. The ads, posts and messages are simulations, because the demo firm is invented and has no ad accounts, pages or WhatsApp number. We built them from HubSpot\'s and the platforms\' own documentation, as it stood in December 2026.', 'In your project, we connect your accounts and test each path with a real ad and a real message before you rely on it.')];
+  D.info['media-real'] = ['What is real here?', P.p('The demo website that opens after a click is real. The ads, posts and messages are simulations, because the demo firm is invented and has no running ads, pages or WhatsApp number. We built them from HubSpot\'s and the platforms\' own documentation, as it stood in December 2026.', 'In your project, we connect your accounts and test each path with a real ad and a real message before you rely on it.')];
   D.info['media-connect'] = ['What each connection brings', [['Google Ads', 'Campaigns, costs, clicks, and leads from Google\'s own forms.', 'Inquiries, qualified leads and clients.'], ['Facebook and Instagram ads', 'Campaigns, costs, clicks, and leads from instant forms.', 'Forms, and for instant forms also the later stages.'], ['LinkedIn ads', 'Campaigns, costs, clicks, and leads from lead gen forms.', 'Stage changes, such as "Client".'], ['Facebook, Instagram and LinkedIn pages ' + PRO, 'Posts, comments, mentions and results.', 'Posts and replies.'], ['WhatsApp <span class="xl-badge">Professional</span>', 'Messages, matched by phone number.', 'Replies and approved templates.'], ['Facebook Messenger', 'Messages to your page.', 'Replies.']].map(function (r) { return '<h3>' + r[0] + '</h3><p>Comes in: ' + r[1] + '<br>Can go back: ' + r[2] + '</p>'; }).join('')];
   D.info['media-words'] = ['A few terms', P.ul(['<b>Regular ad:</b> a click opens your website.', '<b>Native form:</b> a form that opens inside Google, Facebook or LinkedIn, with the contact details already filled in.', '<b>Organic:</b> posts you do not pay for.', '<b>Template:</b> a message WhatsApp has approved in advance.'])];
 })();

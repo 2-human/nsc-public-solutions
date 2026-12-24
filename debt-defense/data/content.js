@@ -1,5 +1,5 @@
 /* Every word of the proposal pages and the HubSpot journeys. The prototypes' words are in data/try.js, those of ads, posts and
- * messages in data/media.js, those of AI in data/ai.js.
+ * messages in data/media.js, those of the data section in data/data.js, those of AI in data/ai.js.
  * To address the proposal to one firm, set `firm` below, for example 'Example Law Firm'. Leave it empty for the general version.
  *
  * What goes where: a page holds what a visitor needs in order to choose or to carry on. Everything that explains goes in D.info
@@ -39,8 +39,12 @@
         { label: 'Thank-you chat', route: '/try/thank-you' }, { label: 'Campaign pages', route: '/try/campaigns' }, { label: 'One original for Google', route: '/try/originals' }] },
       { label: 'Ads, social and messages', route: '/media', children: [
         { label: 'Google ads', route: '/media/google' }, { label: 'Facebook and Instagram ads', route: '/media/meta' }, { label: 'LinkedIn ads', route: '/media/linkedin' },
-        { label: 'Posts and comments', route: '/media/social' }, { label: 'WhatsApp and Messenger', route: '/media/inbox' }, { label: 'What each ad cost', route: '/media/results' }] },
+        { label: 'Posts and comments', route: '/media/social' }, { label: 'WhatsApp and Messenger', route: '/media/inbox' }] },
+      { label: 'Data and reporting', route: '/data', children: [
+        { label: 'How it is connected', route: '/data/connected' }, { label: 'One person, five platforms', route: '/data/person' }, { label: 'Inside the platforms', route: '/data/platforms' },
+        { label: 'What each ad cost', route: '/data/results' }, { label: 'From click to client', route: '/data/clients' }] },
       { label: 'AI apps and agents', route: '/ai', children: [
+        { label: 'How AI is connected', route: '/ai/connected' },
         { label: 'Review the whole account', route: '/ai/review' }, { label: 'Move from your current system', route: '/ai/move' }, { label: 'The Monday report', route: '/ai/morning' },
         { label: 'From a question to a page', route: '/ai/content' }, { label: 'A clean contact list', route: '/ai/cleanup' }, { label: 'HubSpot\'s own agents', route: '/ai/agents' }] },
       { label: 'Follow a person', route: '/showcase', children: [
@@ -55,8 +59,8 @@
   D.guide = {
     icon: 'Guide', title: 'Who are you at the firm?', lede: 'Choose the closest one and we suggest what to look at. The list stays here while you move around.', sub: 'Suggested pages, in order', other: 'Choose another role',
     roles: [
-      { id: 'partner', name: 'Managing partner', text: 'Costs, results and the plan.', stops: [['/today', 'Eight questions about your firm'], ['/journey/management', 'What the ads bring in'], ['/media/results', 'What each ad cost'], ['/journey/money', 'How the money moves'], ['/scope', 'What we would build']] },
-      { id: 'marketing', name: 'Marketing', text: 'Ads, pages and phone numbers.', stops: [['/try/visit', 'One whole visit'], ['/try/campaigns', 'Campaign pages'], ['/try/phone', 'Phone number by ad'], ['/media/google', 'Google ads'], ['/media/results', 'What each ad cost']] },
+      { id: 'partner', name: 'Managing partner', text: 'Costs, results and the plan.', stops: [['/today', 'Eight questions about your firm'], ['/journey/management', 'What the ads bring in'], ['/data/results', 'What each ad cost'], ['/data/clients', 'From click to client'], ['/journey/money', 'How the money moves'], ['/scope', 'What we would build']] },
+      { id: 'marketing', name: 'Marketing', text: 'Ads, pages and phone numbers.', stops: [['/try/visit', 'One whole visit'], ['/try/campaigns', 'Campaign pages'], ['/try/phone', 'Phone number by ad'], ['/media/google', 'Google ads'], ['/data/connected', 'How it is connected'], ['/data/results', 'What each ad cost'], ['/data/clients', 'From click to client']] },
       { id: 'intake', name: 'Intake', text: 'From the first message to a signed agreement.', stops: [['/try/visit', 'One whole visit'], ['/try/thank-you', 'The chat after the form'], ['/journey/intake', 'A day on the intake team'], ['/media/inbox', 'WhatsApp and Messenger']] },
       { id: 'attorney', name: 'Attorney or paralegal', text: 'Deadlines, court dates and approvals.', stops: [['/journey/sued', 'A client who has been sued'], ['/journey/legal', 'Lawsuits and answer deadlines'], ['/ai/content', 'How you approve a page written with AI'], ['/why-hubspot', 'Disclosures, texting and AI rules']] },
       { id: 'service', name: 'Client service or negotiation', text: 'Payments, requests and creditors.', stops: [['/journey/service', 'Requests and cancellations'], ['/journey/payment', 'A payment that comes back'], ['/journey/negotiator', 'Creditors and offers'], ['/ai/agents', 'A brief before you call a client']] }
@@ -72,6 +76,7 @@
       body: h('Look around') + go([
           ['/try', 'Try the website', 'Fill in the form, talk to the chat and watch what the firm learns.'],
           ['/media', 'Ads, social and messages', 'What happens after someone taps an ad or writes on WhatsApp.'],
+          ['/data', 'Data and reporting', 'How the platforms are connected and what each client cost.'],
           ['/ai', 'AI apps and agents', 'Six jobs, from an account review to a brief before a call.'],
           ['/showcase', 'Follow a person through HubSpot', 'Three clients, and the people at the firm who look after them.']]) +
         h('What you would get') + ask([
@@ -169,7 +174,7 @@
 
     'why-records': ['Debts, programs and creditors get records of their own', p('A client is linked to their program, each debt, each payment and each document. A creditor has a page with its negotiation rules and every client debt it holds.', 'Client questions become requests with an owner and a status, and they sit next to the debts and payments they are about.') + to('/journey/negotiator', 'See a creditor\'s page')],
     'why-followup': ['Follow-up calls are created for you', p('When an inquiry comes in, HubSpot creates the lead and a task to call. Missed calls, returned payments and check-ins can work the same way, so nobody has to remember them.') + to('/journey/intake', 'See the task it creates')],
-    'why-reports': ['You can trace a client back to an ad', p('Website, form, chat and client records are in one place, and every visit is tied to the person who later signs. That makes it possible to report on inquiries by ad and agreements by stage, and to spend more on the sources that bring clients.') + to('/media/results', 'Compare a few ads')],
+    'why-reports': ['You can trace a client back to an ad', p('Website, form, chat and client records are in one place, and every visit is tied to the person who later signs. That makes it possible to report on inquiries by ad and agreements by stage, and to spend more on the sources that bring clients.') + to('/data/results', 'Compare a few ads')],
     'why-ai': ['AI has something to work with', p('An AI app can only compare your ads with your clients if it can reach both. With HubSpot holding the records, it can review the account, prepare reports and draft pages. HubSpot\'s own agents take on smaller daily jobs.') + to('/ai', 'See the AI pages')],
     edition: ['You would need the Enterprise edition for all of it', p('Enterprise is what allows the custom records, such as debts and program payments. A setup on Professional is possible with fewer features. Where something depends on Enterprise, we mark it in the scope.')],
     texting: ['HubSpot restricts text messages about debt', p('HubSpot lists debt collection and debt forgiveness among the restricted uses of its text messaging. Before you rely on it, we would ask HubSpot to confirm that your firm is eligible. If it isn\'t, we connect a separate texting tool.')],
@@ -182,7 +187,7 @@
     p3: ['Phase 3: Forms, chats and phone numbers', p('Each ad source gets a phone number. We set up the page chat and the thank-you chat with your office hours, the consent to calls and texts, and the source on every inquiry. WhatsApp and Messenger come into the same inbox.') + to('/try/form-chat', 'Try the chat')],
     p4: ['Phase 4: Intake and agreements', p('We switch on the automation for new inquiries and set up the call lists and follow-up calls. You decide which debt amount and which states qualify. Agreements are tracked through to the first payment.') + to('/journey/intake', 'Follow the intake team')],
     p5: ['Phase 5: Program, legal and service', p('This phase covers debts and lawsuits with their answer deadlines, the negotiation lists and the creditor pages. It also covers follow-up on returned payments, client requests and check-in calls.') + to('/journey/legal', 'Follow the legal team')],
-    p6: ['Phase 6: Reports and ads', p('You get dashboards for intake, clients and marketing. We connect Google, Meta and LinkedIn ads with their own forms, and send results back to those platforms. Posts and comments are handled in HubSpot, and we agree on a routine for testing ads and pages.') + to('/media', 'See the ads')],
+    p6: ['Phase 6: Reports and ads', p('You get dashboards for intake, clients and marketing. We connect Google, Meta and LinkedIn ads with their own forms, and send results back to those platforms. Posts and comments are handled in HubSpot, and we agree on a routine for testing ads and pages.') + to('/data', 'See how it is connected')],
     p7: ['Phase 7: AI apps and agents', p('We start with written rules about what AI may read and do. Then we connect the AI app of your choice, set so that it asks before changing anything. Two or three agents are tested with your team and given a monthly limit, and we train the people who will use them.') + to('/ai', 'See the AI pages')],
     works: ['What already runs in the demo', p('The 57-page website, the form, both chats and the phone numbers by source all work. So do the two automations that turn a form or a chat into a lead and a call task. The records, stages, saved lists and dashboards are in place.', 'Seven more automations are built and switched off, because the clients in the demo are invented. They handle follow-up calls, welcome and check-in calls, disputes, returned payments, pauses, cancellations and graduation.')],
     added: ['What we add with you', p('Real phone lines, your payment provider, e-signature, your ad accounts, your social pages, your WhatsApp number and the people who answer. Your AI app and HubSpot\'s agents are connected at this point too.', 'A portal where clients see their own debts and payments can follow later.', 'You see each piece in the account as we build it.') + to('/media', 'How ads and messages will work')],
