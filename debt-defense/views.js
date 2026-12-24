@@ -155,6 +155,14 @@
     if (li.length) reached(li.findIndex(function (x) { return x.classList.contains('on'); }) + 1, li.length, pick ? pick.getAttribute('data-md').split(':')[1] : undefined);
   };
   H.xl.reached = reached;
+  /* another choice in a row of buttons: a job on the AI map, a platform, one of its views, a version of a simulation */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pt-opt'), group = b && b.closest('.pt-pick'), outer, ref; if (!group || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
+    ref = function (x) { return (x.getAttribute('data-md') || x.getAttribute('data-pt') || '').split(':'); };
+    outer = document.querySelector('#app-main .pt-pick [aria-pressed="true"]');   /* the platform, when a view of it was chosen */
+    tell('change', { component_type: 'tabs', component_name: name(here().path), element_type: 'option', element_name: name(/^\d+$/.test(ref(b)[1]) ? ref(b)[0] : ref(b).pop()),
+      element_position: [].indexOf.call(group.querySelectorAll('button'), b) + 1, element_value: outer && !group.contains(outer) ? name(ref(outer).pop()) : undefined });
+  }, true);
   /* a text somebody asked for. A stage is left out: choosing it is announced above */
   var KINDS = { info: 'details', more: 'how_this_works', who: 'person', step: 'screen', guide: 'guide', campaign: 'details', link: 'details', platform: 'details' };
   function opened(ref) {

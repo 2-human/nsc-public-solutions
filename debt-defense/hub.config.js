@@ -11,7 +11,7 @@ window.HUB_CONFIG = {
   modules: [],
   data: ['data/content.js?v=ff176415fc', 'data/try.js?v=35b3ba2b8c', 'data/results.js?v=debc55baaf', 'data/media.js?v=8b1154e86c', 'data/data.js?v=61bd795b1e', 'data/ai.js?v=9f7639c08e', 'data/site.js?v=79b54c2cf0', 'data/shots.js?v=fd237ac549'],
   dataOptional: [],
-  views: ['views.js?v=3b43119df7', 'proto.js?v=286ae0cf5c', 'media.js?v=27c2d3418d', 'data.js?v=e78a2cb90c'],
+  views: ['views.js?v=3d1e725324', 'proto.js?v=286ae0cf5c', 'media.js?v=27c2d3418d', 'data.js?v=e78a2cb90c'],
   labels: {
     filter: 'Filter the menu'
   }
