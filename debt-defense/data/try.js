@@ -57,7 +57,7 @@
           stage: { say: 'Which of these best describes your situation?', options: [['Sued or summoned', 'range'], ['Judgment entered', 'range'], ['Wages garnished', 'range'], ['Collectors harassing me', 'range'], ['Something else', 'tell'], ['Already a client', 'client']] },
           tell: { say: 'Tell me briefly what\'s happening.', input: 'text', next: 'range' },
           client: { say: 'Your team can help you right away at (212) 555-0100.', end: true },
-          range: { say: 'Roughly how much debt is involved?', options: [['Under $8,000'], ['$8,000 - $15,000'], ['$15,000+']], next: 'firstname' },
+          range: { say: 'Roughly how much debt is involved?', options: [['Under $6,000'], ['$6,000 - $15,000'], ['$15,000+']], next: 'firstname' },
           firstname: { say: 'What\'s your first name?', input: 'text', hint: 'First name', next: 'phone' },
           phone: { say: 'What\'s the best phone number to reach you?', input: 'tel', hint: '(212) 555-0147', next: 'email' },
           email: { say: 'And your email?', input: 'email', hint: 'name@example.com', next: 'end' },
@@ -73,7 +73,7 @@
           count: { say: 'How many debts do you have?', saves: 'debt_count', options: [['1 debt'], ['2–3 debts'], ['4–5 debts'], ['6 or more']], next: 'types' },
           types: { say: 'What types of debt do you have?', saves: 'debt_types', several: ['Credit card', 'Medical bills', 'Personal or payday loan', 'Auto loan', 'Student loan', 'Other'], next: 'security' },
           security: { say: 'Is your debt secured or unsecured?', saves: 'debt_security', options: [['Unsecured (no collateral)'], ['Secured (collateral)'], ['Not sure']], next: 'range' },
-          range: { say: 'Roughly how much debt is involved?', saves: 'chat_debt_range', options: [['Under $8,000'], ['$8,000 - $15,000'], ['$15,000+']], next: 'notes' },
+          range: { say: 'Roughly how much debt is involved?', saves: 'chat_debt_range', options: [['Under $6,000'], ['$6,000 - $15,000'], ['$15,000+']], next: 'notes' },
           notes: { say: 'Anything else we should know before we call?', saves: 'chat_notes', input: 'text', next: 'end' },
           end: { whenOpen: 'Timing matters with a case like this. It might take a minute or two. Or call us now at (212) 555-0100.', whenClosed: 'Thanks, {first}. Our team is offline right now. We\'ll call you at {phone} first thing the next business morning. If you\'d like to talk sooner, call us at (212) 555-0100, Monday to Friday, 9 AM to 9 PM ET.', end: true }
         }
