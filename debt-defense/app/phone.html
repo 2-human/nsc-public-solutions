@@ -19,7 +19,7 @@
   /* the steps of "One case, seen from both sides": each does what a person would do on this screen */
   var STEPS = {
     home: function (A) { A.go('/home'); },
-    papers: function (A) { A.does.photo(document.body, 'attorney:' + suit(A).id); },
+    papers: function (A) { A.does.photo(document.body, 'attorney:' + suit(A).id); A.go('/thread/attorney'); },
     answer: function (A) { A.does.moment(null, 'message'); },
     date: function (A) { A.does.moment(null, 'court'); A.does.open(); },
     payment: function (A) { A.go('/payments'); A.does.move(); document.querySelector('[data-submit="moved"]').requestSubmit(); }
@@ -99,6 +99,9 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .steps .is-done::before{background:var(--green);border-color:var(--green)}.steps .is-done::after{background:var(--green)!important}.steps .is-now::before{border-color:var(--gold);background:var(--gold)}
 
 .facts{margin:16px 0}.facts div{display:flex;gap:14px;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}.facts dt{color:var(--soft);font-size:14px;flex:none;max-width:45%}.facts dd{margin:0;text-align:right;font-weight:500;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+.thumb{position:relative;width:46px;height:58px;flex:none;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--tint);color:var(--green)}.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
+.thumb--s{background:#fff;align-content:start;justify-items:start;gap:6px;padding:10px 8px}.thumb--s i{height:3px;width:100%;border-radius:2px;background:#cfd8d4}.thumb--s i:first-child{width:60%;background:var(--green)}
+.thumb--big{width:min(100%,300px);height:auto;aspect-ratio:3/4;margin:4px 0 18px;box-shadow:0 6px 18px rgba(20,48,42,.08)}.picked{display:flex;align-items:center;gap:13px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}.picked[hidden]{display:none}
 .paper{border:1px solid var(--line);border-radius:6px;padding:26px 22px;box-shadow:0 6px 18px rgba(20,48,42,.08);margin-bottom:6px}.paper b{font-size:12px;color:var(--soft)}.paper h2{font:600 19px/1.3 var(--head);color:var(--ink);margin:16px 0 20px}.paper i{display:block;height:7px;border-radius:4px;background:var(--line);margin:0 0 12px}.paper i.s{width:58%;margin-bottom:26px}.paper p{margin:18px 0 0;font-size:13px;color:var(--soft)}
 
 /* messages */
@@ -149,7 +152,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--green);width:20px;heig
 .web .screen{flex-direction:row;max-width:1080px;margin:0 auto;padding:36px 32px 64px;gap:56px}
 .web .tabs{order:-1;position:sticky;top:36px;align-self:flex-start;flex:0 0 220px;display:grid;gap:2px;border:0;padding:0}
 .web .tabs button{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;font-size:16px;color:var(--text);text-align:left}.web .tabs button span{flex:1;display:flex;justify-content:space-between;align-items:center}.web .tabs .more{display:flex!important}
-.web .tabs [aria-current]{background:var(--tint);color:var(--green)}.web .tabs [aria-current].under{background:none}.web .tabs .dot{position:static}
+.web .tabs [aria-current]{background:var(--tint);color:var(--green)}.web .tabs [aria-current].under{background:none;color:var(--text);font-weight:400}.web .tabs .dot{position:static}
 .web .body{max-width:720px}.web .body--bare{max-width:460px;margin:0 auto}.web .body--bare .pad{padding:4px 0 28px}.web .body--bare .three{margin-inline:0}.web .body--bare .ask{padding-inline:0}.web .body--bare .ask .icon{margin-left:-12px}
 .web .pad{padding:4px 0 28px}.web .bar{padding:0 0 12px}.web .bar h1{font-size:30px}.web .body--chat .bar+.role{margin:0 0 12px;padding-left:36px}.web .body--chat .bar:has(h1:first-child)+.role{padding-left:0}
 .web .now{border-radius:20px;padding:34px 34px 36px}.web .now__top{display:none}.web .now h1{font-size:34px}.web .now .btn,.web .pad>.btn,.web .pad section>.btn,.web .pad form>.btn{width:auto;min-width:240px;display:inline-flex;vertical-align:top;margin-right:12px}.web .body--bare .btn{width:100%!important;margin-right:0!important}
@@ -1423,7 +1426,7 @@ window.INTAKE = {
     });
     return out.sort(function (a, b) { return a.on < b.on ? -1 : a.on > b.on ? 1 : a.n - b.n; });
   };
-  A.docs = function () { return A.R.documents.filter(function (d) { return d.show_to_client; }).map(function (d) { return Object.assign({ on: d.signed_date || d.sent_date }, d); }).sort(function (a, b) { return a.on < b.on ? 1 : -1; }); };
+  A.docs = function () { return A.R.documents.filter(function (d) { return d.show_to_client; }).map(function (d, n) { return Object.assign({ on: d.signed_date || d.sent_date, n: n }, d); }).sort(function (a, b) { return a.on < b.on ? 1 : a.on > b.on ? -1 : b.n - a.n; }); };
   /* alerts are not stored: they follow from the records, and the browser remembers which were read */
   A.alerts = function () {
     var R = A.R, out = [], T = R.tell;
@@ -1451,10 +1454,11 @@ window.INTAKE = {
     if (A.busy) return; A.busy = true;
     var fail = function (e) { A.busy = false; A.tell(WHY[e && e.message] || 'That was not sent. Try again, or call us at ' + INTAKE.phone, true); };
     if (!MEMBER.send_to) return fail();
-    (data.files ? A.pack(data.files) : Promise.resolve()).then(function (packed) {
-      if (packed) data = Object.assign({}, data, { files: packed });
+    var shot = '';
+    Promise.all([data.files ? A.pack(data.files) : null, data.preview]).then(function (r) {
+      shot = r[1] || ''; if (r[0]) data = Object.assign({}, data, { files: r[0], preview: shot.split(',')[1] || '' });
       return fetch(MEMBER.send_to, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: name, data: data }) });
-    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (back) { A.busy = false; done(back); }).catch(fail);
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (back) { A.busy = false; if (shot) back.preview = shot; done(back); }).catch(fail);
   };
   /* what the client reads when the answer is not a yes. Anything else: try again or call. */
   var WHY = {
@@ -1477,6 +1481,20 @@ window.INTAKE = {
     };
     /* one after another: a phone may not have room for ten open photos */
     return files.reduce(function (line, f) { return line.then(function (out) { return smaller(f).then(function (b) { total += b.size; if (total > big) throw new Error(413); return text(b); }).then(function (t) { return out.concat(t); }); }); }, Promise.resolve([]));
+  };
+  /* A picture of a file's first page, 480 pixels wide, or '' when it cannot be made: a preview never stops an upload.
+     member-pdf.js is large, so it is loaded only for a PDF. */
+  var pdfCode; function loadPdf() {
+    return pdfCode = pdfCode || new Promise(function (yes, no) { var s = document.createElement('script'); s.src = window.MEMBER_PDF; s.onload = yes; s.onerror = function () { pdfCode = null; no(); }; document.head.appendChild(s); });
+  }
+  A.preview = function (f) {
+    var W = 480, made = A.isPdf(f) ? loadPdf().then(function () { return window.MemberPdf(f, W); }) : createImageBitmap(f, { imageOrientation: 'from-image' }).then(function (p) {
+      var c = document.createElement('canvas'), k = W / p.width; c.width = W; c.height = Math.round(Math.min(p.height * k, W * 1.6)); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(p, 0, 0, W, p.height * k); p.close(); return c;
+    });
+    return Promise.race([made.then(function (c) {
+      var p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ink = false; for (var i = 0; i < p.length && !ink; i += 4) ink = p[i] < 240 || p[i + 1] < 240 || p[i + 2] < 240;
+      if (!ink) return ''; var s = c.toDataURL('image/jpeg', .72); return s.length < 190000 ? s : c.toDataURL('image/jpeg', .35);
+    }), new Promise(function (yes) { setTimeout(function () { yes(''); }, 10000); })]).catch(function () { return ''; });
   };
   A.ticket = function (kind, who, o) { return Object.assign({ id: A.id(), ticket_category: kind, client_team_member: who, createdate: A.R.today, stage: 'New' }, o); };
   A.log = function (text, where, firm) { if (A.sample) A.R.log.unshift({ text: text, where: where, who: A.U.who, place: firm ? '' : A.place }); };
@@ -1620,13 +1638,18 @@ window.INTAKE = {
 
   /* documents */
   function docLine(d) { return d.document_status === 'signed' && d.signed_date ? 'Signed ' + day(d.signed_date, 1) : d.from_client ? 'You sent this ' + (d.on === A.R.today ? 'today' : day(d.on)) : day(d.on, 1); }
+  /* A small picture of the first page. The icon behind it stays when there is no picture yet. */
+  function thumb(d, big) {
+    var src = d.preview || (!A.sample && d.document_preview && MEMBER.send_to ? MEMBER.send_to + '?document=' + encodeURIComponent(d.id) + '&preview=1' : '');
+    return '<span class="thumb' + (big ? ' thumb--big' : '') + (A.sample ? ' thumb--s' : '') + '" aria-hidden="true">' + (A.sample ? '<i></i><i></i><i></i><i></i>' : icon('doc') + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '')) + '</span>';
+  }
   V.documents = function () {
     var L = A.docs();
-    return { tab: 'case', html: bar('Documents', '/case') + '<div class="pad">' + (L.length ? '<div class="rows">' + L.map(function (d) { return row({ go: '/doc/' + d.id, lead: A.pic('doc'), t: d.document_name, s: docLine(d) }); }).join('') + '</div>' : '<p>Letters and agreements appear here when we have them.</p>') + btn(icon('clip') + 'Add a photo or PDF', 'data-do="attach" data-arg="service"', 'line') + '</div>' };
+    return { tab: 'case', html: bar('Documents', '/case') + '<div class="pad">' + (L.length ? '<div class="rows">' + L.map(function (d) { return row({ go: '/doc/' + d.id, lead: thumb(d), t: d.document_name, s: docLine(d) }); }).join('') + '</div>' : '<p>Letters and agreements appear here when we have them.</p>') + btn(icon('clip') + 'Add a photo or PDF', 'data-do="attach" data-arg="docs"', 'line') + '</div>' };
   };
   V.doc = function (id) {
     var d = A.docs().filter(function (x) { return x.id === id; })[0]; if (!d) return V.documents();
-    return { tab: 'case', html: bar(d.document_name, '/documents') + '<div class="pad"><p class="fine">' + esc(docLine(d)) + '</p>' + (!A.sample && d.document_file && MEMBER.send_to ? String(d.document_file).split(';').map(function (f, i, all) { return '<a class="btn" href="' + esc(MEMBER.send_to + '?document=' + encodeURIComponent(d.id) + '&n=' + (i + 1)) + '" target="_blank" rel="noopener">' + (all.length > 1 ? 'Open file ' + (i + 1) : 'Open the document') + '</a>'; }).join('') : A.sample ? '<div class="paper"><b>Merrowfield Legal, P.C.</b><h2>' + esc(d.document_name) + '</h2><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><p>Sample document</p></div>' : '<p>This document is not here yet. Write to ' + esc(A.first('service')) + ' and you will get it.</p>') + '</div>' };
+    return { tab: 'case', under: 'documents', html: bar(d.document_name, '/documents') + '<div class="pad"><p class="fine">' + esc(docLine(d)) + '</p>' + (!A.sample && (d.preview || d.document_preview) ? thumb(d, true) : '') + (!A.sample && d.document_file && MEMBER.send_to ? String(d.document_file).split(';').map(function (f, i, all) { return '<a class="btn" href="' + esc(MEMBER.send_to + '?document=' + encodeURIComponent(d.id) + '&n=' + (i + 1)) + '" target="_blank" rel="noopener">' + (all.length > 1 ? 'Open file ' + (i + 1) : 'Open the document') + '</a>'; }).join('') : A.sample ? '<div class="paper"><b>Merrowfield Legal, P.C.</b><h2>' + esc(d.document_name) + '</h2><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><p>Sample document</p></div>' : '<p>This document is not here yet. Write to ' + esc(A.first('service')) + ' and you will get it.</p>') + '</div>' };
   };
 
   /* messages */
@@ -1653,22 +1676,41 @@ window.INTAKE = {
     if (A.U.who === 'friend') { A.R.friend.thread.push({ from: 'me', on: A.R.today, text: t }); A.log(A.R.friend.a.firstname + ' wrote a message', 'Tickets › Client service, on the new contact'); A.save(); return after(); }
     A.act('message', { to: k, text: t }, function (R) { R.tickets.push(A.ticket('message', k, { client_request: t })); }, [me + ' wrote to ' + A.staff(k).name, 'Tickets › Client service, assigned to ' + A.staff(k).name], after);
   };
-  /* photos and PDFs: arg is the person, or the person and the debt the court papers belong to; in the preview also "pdf" */
+  /* Photos and PDFs. arg is the person who gets them, or the person and the debt the court papers belong to, or "docs": then the type decides.
+     The types are options of "Category" on the client document in HubSpot. The server has the same list (member-request.js, "KINDS"). */
+  var KINDS = [['letter', 'Letter from a creditor or collector', 'A letter'], ['summons', 'Court papers', 'Court papers'], ['settlement', 'Settlement offer', 'A settlement offer'], ['credit_report', 'Credit report', 'A credit report'], ['agreement', 'Signed agreement', 'A signed agreement'], ['other', 'Other', 'A document']];
   Do.attach = function (el, k) { A.sheet('photo', k); };
   Sh.photo = function (k) {
-    var court = k.indexOf(':') > 0, many = court ? '4 sample photos' : 'a sample photo';
-    var tip = court ? 'Send every page, front and back. ' : '';
-    return { title: court ? 'Send the court papers' : 'Add a photo or PDF', html: '<p>' + tip + (A.sample ? 'In this preview a sample is used, and your camera stays off.' : 'Up to 10 files at a time. PDFs can be up to 3 MB together.') + '</p>' + (A.sample ? '<div class="shots shots--big" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' + btn('Send ' + many, 'data-do="photo" data-arg="' + k + '"') + btn('Send a sample PDF', 'data-do="photo" data-arg="' + k + (court ? '' : ':') + ':pdf"', 'line') :
-      '<form data-submit="photo" data-arg="' + k + '"><label for="fl">Photos or PDFs</label><input id="fl" type="file" accept="image/*,application/pdf" multiple required>' + btn('Send', 'type="submit"') + '</form>') };
+    var court = k.indexOf(':') > 0, off = court && A.sample ? '' : ' disabled', send = 'data-do="photo" data-arg="' + k + '"';
+    return { title: court ? 'Send the court papers' : 'Add a photo or PDF', html: '<form data-pick data-submit="photo" data-arg="' + k + '">' +
+      (court ? '<p>Send every page, front and back.</p>' : '<label for="ty">What is it?</label><select id="ty" required><option value="">Choose a type</option>' + KINDS.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('') + '</select>' +
+        '<div id="ab-w" hidden><label for="ab" class="gap">Which debt is it about?</label><select id="ab"><option value="">I am not sure</option>' + A.R.debts.map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(A.name(d)) + '</option>'; }).join('') + '</select></div>') +
+      (A.sample ? '<p class="fine">In this preview a sample is used, and your camera stays off.</p>' + btn(court ? 'Send 4 sample photos' : 'Send a sample photo', 'type="button" ' + send + off) + btn('Send a sample PDF', 'type="button" data-pdf ' + send + off, 'line') :
+        '<label for="fl" class="gap">Photos or PDFs</label><input id="fl" type="file" accept="image/*,application/pdf" multiple required><div id="pv" class="picked" hidden></div><p class="fine">Up to 10 files at a time. PDFs can be up to 3 MB together.</p>' + btn('Send', 'type="submit" disabled')) + '</form>' };
+  };
+  /* Send waits for a type and a file. The first file shows what it is about to send. */
+  Do.picked = function (form, el) {
+    var ty = A.$('#ty', form), fl = A.$('#fl', form), ab = A.$('#ab-w', form), pv = A.$('#pv', form);
+    if (ab) ab.hidden = ty.value !== 'summons';
+    A.$$('.btn', form).forEach(function (b) { b.disabled = !!(ty && !ty.value || fl && !fl.files.length); });
+    if (el !== fl) return;
+    var f = fl.files[0], more = fl.files.length - 1; pv.hidden = !f; form.preview = f ? A.preview(f) : null; if (!f) return;
+    var show = function (src) { pv.innerHTML = thumb({ preview: src }) + '<span>' + esc(f.name) + (more > 0 ? '<br>and ' + more + ' more' : '') + '</span>'; };
+    show(''); var mine = form.preview; mine.then(function (src) { if (form.preview === mine) show(src); });
   };
   /* "2 photos and 1 PDF". The server writes the same words (member-request.js, "kinds") */
   function kinds(photos, pdfs) { return [photos && photos + (photos === 1 ? ' photo' : ' photos'), pdfs && pdfs + (pdfs === 1 ? ' PDF' : ' PDFs')].filter(Boolean).join(' and '); }
+  /* The client stays where the upload began. The conversation with that person shows it as well. */
   Do.photo = function (el, arg) {
-    var x = arg.split(':'), k = x[0], d = x[1] || '', input = el.querySelector && el.querySelector('input'), n = input ? input.files.length : d && !x[2] ? 4 : 1, pdfs = input ? [].filter.call(input.files, A.isPdf).length : x[2] ? 1 : 0, label = (d ? 'Court papers, ' : 'A letter, ') + kinds(n - pdfs, pdfs);
-    A.act('photo', { to: k, about: d, files: input ? [].slice.call(input.files) : null }, function (R, back) {
-      R.documents.push({ id: back.id || A.id(), document_file: back.document_file || '', document_name: label, document_category: d ? 'summons' : 'client_upload', document_status: 'uploaded', sent_date: R.today, client_record_id: d, show_to_client: true, from_client: true });
+    var x = arg.split(':'), form = el.closest('form'), input = form && A.$('#fl', form), type = x[1] || !form ? 'summons' : A.$('#ty', form).value, d = x[1] || (type === 'summons' && form ? A.$('#ab', form).value : '');
+    var k = x[0] !== 'docs' ? x[0] : type === 'summons' ? 'attorney' : type === 'settlement' ? 'negotiator' : 'service', one = el.hasAttribute('data-pdf');
+    var n = input ? input.files.length : x[1] && !one ? 4 : 1, pdfs = input ? [].filter.call(input.files, A.isPdf).length : one ? 1 : 0, label = KINDS.filter(function (t) { return t[0] === type; })[0][2] + ', ' + kinds(n - pdfs, pdfs);
+    A.act('photo', { to: k, type: type, about: d, files: input ? [].slice.call(input.files) : null, preview: form && form.preview }, function (R, back) {
+      R.documents.push({ id: back.id || A.id(), document_file: back.document_file || '', document_preview: back.document_preview || '', preview: back.preview || '', document_name: label, document_category: type, document_status: 'uploaded', sent_date: R.today, client_record_id: d, show_to_client: true, from_client: true });
       R.tickets.push(A.ticket('letter_or_summons_received', k, { client_request: label, photos: label, client_record_id: d }));
-    }, [A.R.contact.firstname + (d ? ' sent the court papers' : ' sent ' + (pdfs ? 'a PDF' : 'a photo of a letter')), 'Client documents, with a ticket for ' + A.staff(k).name], function () { A.shut(); A.go('/thread/' + k); A.tell(!pdfs ? (n === 1 ? 'Photo sent' : 'Photos sent') : n === 1 ? 'PDF sent' : 'Files sent'); });
+    }, [A.R.contact.firstname + ' sent ' + (type === 'summons' ? 'the court papers' : label.charAt(0).toLowerCase() + label.slice(1)), 'Client documents, with a ticket for ' + A.staff(k).name], function () {
+      A.shut(true); A.draw(); A.tell((!pdfs ? (n === 1 ? 'Photo sent' : 'Photos sent') : n === 1 ? 'PDF sent' : 'Files sent') + ' to ' + A.staff(k).name); var h = A.$('#screen h1'); if (h) h.focus({ preventScroll: true });
+    });
   };
 
   /* payments */
@@ -1730,7 +1772,7 @@ window.INTAKE = {
   function sw(key, t, s, on, off) { return '<label class="sw"><span><b>' + t + '</b>' + (s ? '<span>' + esc(s) + '</span>' : '') + '</span><input type="checkbox" role="switch" data-set="' + key + '"' + (on ? ' checked' : '') + (off ? ' disabled' : '') + '></label>'; }
   V.notify = function () {
     var t = A.R.tell, c = A.R.contact;
-    return { tab: 'home', html: bar('What we tell you about', '/alerts') + '<div class="pad">' + sw('court', 'Court and deadlines', 'Always on while you have a case in court', true, true) + sw('message', 'Messages from your team', '', t.message) + sw('pay', 'Payments', 'Before one is due, and if one comes back', t.pay) + sw('offer', 'Offers from creditors', '', t.offer) +
+    return { tab: 'home', under: 'alerts', html: bar('What we tell you about', '/alerts') + '<div class="pad">' + sw('court', 'Court and deadlines', 'Always on while you have a case in court', true, true) + sw('message', 'Messages from your team', '', t.message) + sw('pay', 'Payments', 'Before one is due, and if one comes back', t.pay) + sw('offer', 'Offers from creditors', '', t.offer) +
       '<section><h2>How</h2>' + sw('app', 'In the phone app', '', t.app) + sw('text', 'Text message', c.phone, t.text) + sw('email', 'Email', c.email, t.email) +
       '</section><section><h2>On your lock screen</h2><p>It only says that you have an update from Merrowfield. The rest shows after you unlock the app.</p></section></div>' };
   };
@@ -1744,7 +1786,7 @@ window.INTAKE = {
       btn('Yes, you may', 'data-do="statistics" data-arg="yes"', 'line') + btn('No', 'data-do="statistics" data-arg="no"', 'line') + '</div></section>';
   }
   V.statistics = function () {
-    return { tab: 'home', html: bar('Statistics', '/profile') + '<div class="pad">' + sw('statistics', 'Count how I use these pages', '', A.R.stats === 'yes') + '<p>' + COUNTS + ' If you turn this off, we stop at once.' + policy() + '</p></div>' };
+    return { tab: 'home', under: 'profile', html: bar('Statistics', '/profile') + '<div class="pad">' + sw('statistics', 'Count how I use these pages', '', A.R.stats === 'yes') + '<p>' + COUNTS + ' If you turn this off, we stop at once.' + policy() + '</p></div>' };
   };
   Do.statistics = function (el, v) {
     A.act('statistics', { on: v === 'yes' }, function (R) { R.stats = v; }, [A.R.contact.firstname + ' said ' + v + ' to statistics', 'Contacts, field "Member area statistics"'], function () { A.draw(); A.tell(v === 'yes' ? 'Thank you. You can change this in your profile' : 'We will not count anything'); A.count('screen', location.hash.split('/')[1] || 'home'); });
@@ -1997,7 +2039,7 @@ window.INTAKE = {
     }
     if (r === 'thread') A.seen(function (a) { return a.go === '/thread/' + id; });
     var v = V[r](id), el = A.$('#screen'), key = r + '/' + (id || '');
-    el.innerHTML = '<div class="body' + (v.chat ? ' body--chat' : '') + (v.bare ? ' body--bare' : '') + '">' + v.html + '</div>' + (v.tab ? tabs([['home', '/home', 'home', 'Home'], ['case', '/case', 'case', 'My case'], ['messages', '/messages', 'msg', 'Messages'], ['payments', '/payments', 'pay', 'Payments']].concat(MORE), v.tab, r) : v.friendTab ? tabs([['review', '/review', 'home', 'Your review'], ['write', '/write', 'msg', 'Messages']], v.friendTab, r) : '');
+    el.innerHTML = '<div class="body' + (v.chat ? ' body--chat' : '') + (v.bare ? ' body--bare' : '') + '">' + v.html + '</div>' + (v.tab ? tabs([['home', '/home', 'home', 'Home'], ['case', '/case', 'case', 'My case'], ['messages', '/messages', 'msg', 'Messages'], ['payments', '/payments', 'pay', 'Payments']].concat(MORE), v.tab, v.under || r) : v.friendTab ? tabs([['review', '/review', 'home', 'Your review'], ['write', '/write', 'msg', 'Messages']], v.friendTab, r) : '');
     if (A.panels) A.panels(r, id); A.save();
     var c = A.$('#chat'); if (c) c.scrollTop = c.scrollHeight;
     if (old !== key) A.count('screen', r);
@@ -2026,12 +2068,14 @@ window.INTAKE = {
     var t = e.target; if (t.id === 'am') A.amount(t.value, true); else if (t.id === 'rg') A.amount(t.value); else if (t.id === 'iv') A.words = t.value;
     else if (t.closest('[data-submit=ask2],[data-submit=ask3]')) A.answer(t);
   });
-  d.addEventListener('change', function (e) { if (e.target.getAttribute('data-set')) Do.set(e.target); });
+  d.addEventListener('change', function (e) { if (e.target.getAttribute('data-set')) Do.set(e.target); else if (e.target.closest('[data-pick]')) Do.picked(e.target.closest('[data-pick]'), e.target); });
+  /* a preview that does not load leaves the icon behind it */
+  d.addEventListener('error', function (e) { if (e.target.closest && e.target.closest('.thumb')) e.target.remove(); }, true);
   d.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') A.shut();
     if (e.key === 'Enter' && !e.shiftKey && e.target.matches('.writer textarea')) { e.preventDefault(); e.target.form.requestSubmit(); }
     var s = A.$('#sheet'); if (e.key !== 'Tab' || s.hidden) return;
-    var f = A.$$('button,input,textarea,a', s), a = f[0], z = f[f.length - 1]; if (e.shiftKey && (d.activeElement === a || d.activeElement.id === 'sh-t')) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && d.activeElement === z) { e.preventDefault(); a.focus(); }
+    var f = A.$$('button:not(:disabled),input,select,textarea,a', s), a = f[0], z = f[f.length - 1]; if (e.shiftKey && (d.activeElement === a || d.activeElement.id === 'sh-t')) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && d.activeElement === z) { e.preventDefault(); a.focus(); }
   });
   addEventListener('hashchange', A.draw);
   /* preview only: the phone and the website read the same records, so a change in one shows in the other */

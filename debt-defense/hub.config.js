@@ -9,7 +9,7 @@ window.HUB_CONFIG = {
   skin: 'skin.css?v=d984cdf590',
   storage: { prefix: 'merrowfield-proposal' },
   modules: [],
-  data: ['data/content.js?v=af3d74a61e', 'data/try.js?v=35b3ba2b8c', 'data/results.js?v=debc55baaf', 'data/media.js?v=8b1154e86c', 'data/data.js?v=2151a6ec30', 'data/ai.js?v=9f7639c08e', 'data/member.js?v=d5c9a5b311', 'data/site.js?v=a7eeea17dd', 'data/shots.js?v=fd237ac549'],
+  data: ['data/content.js?v=af3d74a61e', 'data/try.js?v=35b3ba2b8c', 'data/results.js?v=debc55baaf', 'data/media.js?v=8b1154e86c', 'data/data.js?v=2151a6ec30', 'data/ai.js?v=9f7639c08e', 'data/member.js?v=ecb63de366', 'data/site.js?v=a7eeea17dd', 'data/shots.js?v=fd237ac549'],
   dataOptional: [],
   views: ['views.js?v=3d1e725324', 'proto.js?v=286ae0cf5c', 'media.js?v=27c2d3418d', 'data.js?v=004df6bdfa', 'member.js?v=bc68ef7d98'],
   labels: {
