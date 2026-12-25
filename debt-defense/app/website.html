@@ -75,7 +75,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .icon{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink);flex:none;position:relative}.icon:hover{background:var(--tint)}
 
 .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin:14px 0 0;padding:12px 18px;border:1px solid var(--green);border-radius:12px;background:var(--green);color:#fff;font-weight:600;text-decoration:none}
-.btn:hover{background:var(--deep)}.btn--line{background:#fff;color:var(--green)}.btn--line:hover{background:var(--tint)}
+.btn:hover{background:var(--deep)}.btn:disabled,.btn:disabled:hover{background:#DDE3E0;border-color:#DDE3E0;color:#5F6B67;cursor:not-allowed}.btn--line{background:#fff;color:var(--green)}.btn--line:hover{background:var(--tint)}
 .btn--gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}.btn--gold:hover{background:#eab852}.btn--gold:focus-visible,.now .icon:focus-visible,.now .face:focus-visible{outline-color:#fff}
 .link-btn{border:0;background:none;color:var(--green);text-decoration:underline;padding:12px 0;width:100%;font-size:14px}
 
@@ -157,7 +157,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--green);width:20px;heig
 .web .tabs [aria-current]{background:var(--tint);color:var(--green)}.web .tabs [aria-current].under{background:none}.web .tabs .dot{position:static}
 .web .body{max-width:720px}.web .body--bare{max-width:460px;margin:0 auto}.web .body--bare .pad{padding:4px 0 28px}.web .body--bare .three{margin-inline:0}.web .body--bare .ask{padding-inline:0}.web .body--bare .ask .icon{margin-left:-12px}
 .web .pad{padding:4px 0 28px}.web .bar{padding:0 0 12px}.web .bar h1{font-size:30px}.web .body--chat .bar+.role{margin:0 0 12px;padding-left:36px}.web .body--chat .bar:has(h1:first-child)+.role{padding-left:0}
-.web .now{border-radius:20px;padding:34px 34px 36px}.web .now__top{display:none}.web .now h1{font-size:34px}.web .now .btn,.web .pad>.btn,.web .pad section>.btn,.web .pad form>.btn{width:auto;min-width:240px;display:inline-flex;margin-right:12px}.web .body--bare .btn{width:100%!important;margin-right:0!important}
+.web .now{border-radius:20px;padding:34px 34px 36px}.web .now__top{display:none}.web .now h1{font-size:34px}.web .now .btn,.web .pad>.btn,.web .pad section>.btn,.web .pad form>.btn{width:auto;min-width:240px;display:inline-flex;vertical-align:top;margin-right:12px}.web .body--bare .btn{width:100%!important;margin-right:0!important}
 .web .body--chat{flex:1;height:min(720px,calc(100vh - 160px))}.web .chat{border:1px solid var(--line);border-radius:16px 16px 0 0}.web .writer{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px}
 .web .sheet-wrap{align-items:center;justify-content:center;padding:24px}.web .sheet{max-width:480px;border-radius:20px;padding:18px 26px 28px}
 .web #say{left:50%;right:auto;transform:translateX(-50%);top:20px;min-width:260px}.web .screen:has(.chat)~#say{opacity:0}.web .screen:has(.chat)~#say.bad.on{opacity:1}
@@ -171,6 +171,8 @@ input[type=radio],input[type=checkbox]{accent-color:var(--green);width:20px;heig
 .gate .form-separator{margin:24px 0 14px;color:var(--soft);font-size:14px}.gate form #hs-passwordless-submit{background:#fff;color:var(--green)}
 /* the invitation page's own last lines */
 .foot{border-top:1px solid var(--line);padding:18px 24px 26px;font-size:14px;color:var(--soft);text-align:center}.foot p{margin:0 0 6px}.foot a,.foot button{display:inline-block;padding:10px 12px;background:none;border:0;font:inherit;color:var(--soft);text-decoration:underline;cursor:pointer}
+/* the one question about statistics: both answers look the same */
+.stats{background:var(--tint);border-radius:14px;padding:16px 18px 18px;margin-top:26px}.pad .stats h2{margin:0 0 8px;font-size:17px;color:var(--ink)}.stats p{margin:0 0 8px;font-size:15px}.stats__b{display:flex;gap:10px}.stats__b .btn{margin-top:8px}
 </style>
 
 <script>window.hsConversationsSettings={loadImmediately:false};</script>
@@ -967,7 +969,7 @@ window.SAMPLES = {
  }
 };
 (function () { var k; try { k = localStorage.getItem('mf_client'); } catch (e) {} window.MEMBER = SAMPLES[k] || SAMPLES.p014;
-  if (location.search === '?nobody') { var e = []; window.MEMBER = Object.assign({}, MEMBER, { contact: null, program: { stage: 'Onboarding' }, debts: e, payments: e, documents: e, tickets: e, credits: e }); } })();
+  if (/nobody/.test(location.search)) { var e = []; window.MEMBER = Object.assign({}, MEMBER, { contact: /made/.test(location.search) ? { id: '9', email: 'someone@example.com' } : null, program: { stage: 'Onboarding' }, debts: e, payments: e, documents: e, tickets: e, credits: e }); } })();
 </script>
 
 
@@ -1353,8 +1355,9 @@ window.INTAKE = {
 (function () {
   'use strict';
   var A = window.App = { screens: {}, does: {}, sheets: {}, firm: {} }, KEY;
-  /* signed in, but not as a client: HubSpot gives someone from the firm's own HubSpot team no contact. They get the screen "nobody". */
-  if (!MEMBER.contact) { A.nobody = true; MEMBER.contact = {}; ['debts', 'payments', 'documents', 'tickets', 'credits'].forEach(function (k) { MEMBER[k] = []; }); }
+  /* signed in, but not as a client: HubSpot gives someone from the firm's own HubSpot team no contact. They get the screen "nobody".
+     So does a contact without a program and without debts, such as one that HubSpot made by itself or a lead. */
+  if (!MEMBER.contact || !window.MEMBER_ONLY && !(MEMBER.program || {}).id && !(MEMBER.debts || []).length) { A.nobody = true; MEMBER.contact = {}; ['debts', 'payments', 'documents', 'tickets', 'credits'].forEach(function (k) { MEMBER[k] = []; }); }
   KEY = 'mf_member_' + MEMBER.contact.id;
   var UI = 'mf_member_ui_' + (window.MEMBER_PLACE || 'web');
   A.sample = !!MEMBER.sample; A.place = window.MEMBER_PLACE || 'web';
@@ -1370,7 +1373,7 @@ window.INTAKE = {
     r.documents.forEach(function (d) { d.show_to_client = String(d.show_to_client) === 'true'; });
     var c = r.contact, p = String(c.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), st = INTAKE.fields.residence_state.options.filter(function (o) { return o.value === c.residence_state; })[0], pick = c.alert_choices ? c.alert_choices.split(';') : ['message', 'pay', 'offer', 'app', 'email'];
     c.phone = p.length === 10 ? '(' + p.slice(0, 3) + ') ' + p.slice(3, 6) + '-' + p.slice(6) : c.phone; c.state = st ? st.label : '';
-    r.tell = {}; ['message', 'pay', 'offer', 'app', 'text', 'email'].forEach(function (k) { r.tell[k] = pick.indexOf(k) >= 0; });
+    r.stats = c.member_statistics || ''; r.tell = {}; ['message', 'pay', 'offer', 'app', 'text', 'email'].forEach(function (k) { r.tell[k] = pick.indexOf(k) >= 0; });
     return r;
   }
   function freshRecords() { var r = tidy(JSON.parse(JSON.stringify(MEMBER))); r.friend = { amount: 0, a: { debt_types: [] }, sent: false, call: null, thread: [] }; r.log = []; r.seen = []; return r; }
@@ -1474,7 +1477,7 @@ window.INTAKE = {
   var n = 0;
   A.id = function () { return 'new-' + Date.now().toString(36) + '-' + (++n); };
   A.act = function (name, data, change, note, then) {
-    var done = function (back) { change(A.R, back || {}); if (note) A.log(note[0], note[1]); A.save(); then(); };
+    var done = function (back) { change(A.R, back || {}); if (note) A.log(note[0], note[1]); A.save(); then(); A.count('action', name); };
     if (A.sample) return done();
     if (A.busy) return; A.busy = true;
     var fail = function (e) { A.busy = false; A.tell(WHY[e && e.message] || 'That was not sent. Try again, or call us at ' + INTAKE.phone, true); };
@@ -1525,6 +1528,31 @@ window.INTAKE = {
   A.btn = function (t, attr, kind) { return '<button class="btn' + (kind ? ' btn--' + kind : '') + '" ' + attr + '>' + t + '</button>'; };
   A.bar = function (title, back) { return '<header class="bar">' + (back ? '<button class="icon" data-go="' + back + '" aria-label="Back">' + A.icon('back') + '</button>' : '') + '<h1 tabindex="-1">' + A.esc(title) + '</h1></header>'; };
   A.call = function (t) { return '<a class="btn btn--line" href="tel:+1' + INTAKE.phone.replace(/\D/g, '') + '" data-do="call">' + A.icon('phone') + (t || 'Call ' + A.esc(INTAKE.phone)) + '</a>'; };
+})();
+</script>
+<script>/* Statistics on the member area and the app, only after the client said yes. Names: website/TRACKING.md.
+   Nothing of Google's runs on these pages. The page tells the firm's own server a screen or an action from the two lists below, and the
+   server asks the client's record for the answer again before it passes anything on (hubspot/member-project, request "count").
+   The lists are coarse on purpose: an offer counts as "case" and a returned payment as "payments", and agreeing to an offer is not
+   counted at all, because those would say something about the case. Never add an amount, a name, a record number or typed text. */
+(function () {
+  'use strict';
+  var A = App, last = '', at = Date.now(), KEY = 'mf_visit';
+  var SCREEN = { home: 'home', case: 'case', debt: 'case', offer: 'case', messages: 'messages', thread: 'messages', payments: 'payments', returned: 'payments', documents: 'documents', doc: 'documents', alerts: 'alerts', notify: 'settings', statistics: 'settings', profile: 'profile', invite: 'invite' };
+  var ACTION = { message: 'send_message', ask_offer: 'send_message', photo: 'send_photo', move_payment: 'change_payment_day', retry_payment: 'change_payment_day', alerts: 'change_alerts', call: 'call', share: 'share_invitation' };
+  /* a visit ends after half an hour without anything. It is a time, not a number of the client's. */
+  function visit(now) {
+    var v = null; try { v = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+    if (!v || now - v.on > 18e5) v = { id: String(Math.floor(now / 1000)) };
+    v.on = now; try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} return v.id;
+  }
+  A.count = function (kind, what) {
+    var name = (kind === 'screen' ? SCREEN : ACTION)[what], now = Date.now();
+    if (A.sample || A.nobody || window.MEMBER_ONLY || !MEMBER.send_to || A.R.stats !== 'yes') { last = ''; return; }
+    if (!name || kind === 'screen' && name === last) return; if (kind === 'screen') last = name;
+    var data = { kind: kind, name: name, place: A.place === 'phone' ? 'phone' : 'website', visit: visit(now), ms: Math.min(now - at, 3e5) }; at = now;
+    fetch(MEMBER.send_to, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: 'count', data: data }) }).catch(function () {});
+  };
 })();
 </script>
 <script>/* The client's screens, drawn from the HubSpot records in member-core.js. Nothing about one client is written here. */
@@ -1579,7 +1607,7 @@ window.INTAKE = {
       (w.length > 1 ? '<section><h2>Also waiting for you</h2><div class="rows">' + w.slice(1).map(function (x) { return row({ go: x.go, t: x.t || x.h.replace(/\.$/, ''), s: x.s }); }).join('') + '</div></section>' : '') +
       (up.length ? '<section><h2>Coming up</h2><div class="rows">' + up.map(function (u) { return A.date.apply(0, u); }).join('') + '</div></section>' : '') +
       '<section><h2>Latest message</h2><div class="rows">' + (last ? row({ go: '/thread/' + who.id, lead: A.face(who.id), t: last.from === 'me' ? 'You to ' + A.first(who.id) : who.name, s: last.photo || last.text }) : row({ go: '/messages', lead: A.pic('msg'), t: 'Write to your team', s: 'No messages yet' })) + '</div></section>' +
-      '<div class="rows rows--end">' + row({ go: '/invite', lead: A.pic('share'), t: 'Invite someone', s: 'A friend or relative who has debt trouble' }) + '</div></div>' };
+      question() + '<div class="rows rows--end">' + row({ go: '/invite', lead: A.pic('share'), t: 'Invite someone', s: 'A friend or relative who has debt trouble' }) + '</div></div>' };
   };
 
   /* the case */
@@ -1732,7 +1760,21 @@ window.INTAKE = {
       '<section><h2>How</h2>' + sw('app', 'In the phone app', '', t.app) + sw('text', 'Text message', c.phone, t.text) + sw('email', 'Email', c.email, t.email) +
       '</section><section><h2>On your lock screen</h2><p>It only says that you have an update from Merrowfield. The rest shows after you unlock the app.</p></section></div>' };
   };
-  Do.set = function (input) { var k = input.getAttribute('data-set'), v = input.checked; input.checked = !v; A.act('alerts', { choice: k, on: v }, function (R) { R.tell[k] = v; }, null, function () { input.checked = v; if (A.panels) A.panels('notify'); }); };
+  Do.set = function (input) { var k = input.getAttribute('data-set'), v = input.checked; input.checked = !v; if (k === 'statistics') return Do.statistics(null, v ? 'yes' : 'no'); A.act('alerts', { choice: k, on: v }, function (R) { R.tell[k] = v; }, null, function () { input.checked = v; if (A.panels) A.panels('notify'); }); };
+
+  /* statistics: asked once on the home screen, off until the client says yes, and changed here at any time */
+  var COUNTS = 'It helps us make them easier to use. Your name and your case stay private.';
+  var policy = function () { return A.sample ? '' : ' <a href="/privacy-policy">Privacy policy</a>'; };
+  function question() {
+    return A.R.stats ? '' : '<section class="stats"><h2>May we count how you use these pages?</h2><p>' + COUNTS + ' You can change your answer at any time.' + policy() + '</p><div class="stats__b">' +
+      btn('Yes, you may', 'data-do="statistics" data-arg="yes"', 'line') + btn('No', 'data-do="statistics" data-arg="no"', 'line') + '</div></section>';
+  }
+  V.statistics = function () {
+    return { tab: 'home', html: bar('Statistics', '/profile') + '<div class="pad">' + sw('statistics', 'Count how I use these pages', '', A.R.stats === 'yes') + '<p>' + COUNTS + ' If you turn this off, we stop at once.' + policy() + '</p></div>' };
+  };
+  Do.statistics = function (el, v) {
+    A.act('statistics', { on: v === 'yes' }, function (R) { R.stats = v; }, [A.R.contact.firstname + ' said ' + v + ' to statistics', 'Contacts, field "Member area statistics"'], function () { A.draw(); A.tell(v === 'yes' ? 'Thank you. You can change this in your profile' : 'We will not count anything'); A.count('screen', location.hash.split('/')[1] || 'home'); });
+  };
 
   /* invite */
   A.link = function () { var c = A.R.contact; return (A.sample ? 'https://merrowfield.example' : location.origin) + '/invite?i=' + c.invitation_code + '&from=' + encodeURIComponent(c.firstname) + (A.rate().percent ? '&c=1' : ''); };
@@ -1743,7 +1785,7 @@ window.INTAKE = {
       btn(icon('share') + 'Share the link', 'data-do="share"') + (A.R.shared ? '<p class="wait">Shared. You can share it again with someone else.</p>' : '') +
       '<section><h2>Before you share</h2><ul class="says"><li>They will learn that you know Merrowfield' + (pct ? ' and that you may get a credit' : '') + '. We tell them nothing about your case.</li><li>Their answers are private. ' + (pct ? 'You see a credit only if they allow it, and nothing about their case.' : 'You will not see whether they replied.') + '</li><li>We do not contact them until they write to us.</li></ul></section></div>' };
   };
-  Do.share = function () { if (!A.sample && navigator.share) { navigator.share({ text: A.words, url: A.link() }).catch(function () {}); return; } A.sheet('share'); };
+  Do.share = function () { A.count('action', 'share'); if (!A.sample && navigator.share) { navigator.share({ text: A.words, url: A.link() }).catch(function () {}); return; } A.sheet('share'); };
   Sh.share = function () {
     var text = A.words + ' ' + A.link(), L = A.sample ? [['msg', 'Text message'], ['send', 'Email'], ['doc', 'Copy the link']] : null;
     return { title: 'Share with', html: '<p class="quote">' + esc(A.words) + '<br>' + esc(A.link()) + '</p>' + (L ? '<div class="rows">' + L.map(function (x) { return row({ do: 'shared', t: x[1], lead: A.pic(x[0]) }); }).join('') + '</div><p class="fine">In this preview nothing is sent.</p>' : '<a class="btn" href="mailto:?body=' + encodeURIComponent(text) + '">Email</a>' + btn('Copy the link', 'data-do="copy"', 'line')) };
@@ -1755,7 +1797,7 @@ window.INTAKE = {
   V.profile = function () {
     var c = A.R.contact, L = [['Name', c.firstname + ' ' + c.lastname], ['Phone', c.phone], ['Email', c.email], ['State', c.state]].filter(function (x) { return x[1]; });
     return { tab: 'home', html: bar('Your profile', '/home') + '<div class="pad"><dl class="facts">' + L.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl><p class="fine">Something changed? Write to ' + esc(A.first('service')) + '.</p><div class="rows">' +
-      row({ go: '/notify', t: 'What we tell you about', s: 'Alerts, texts and email' }) + row({ go: '/documents', t: 'Documents' }) + row({ go: '/invite', t: 'Invite someone' }) + '</div>' + A.call() + btn('Sign out', 'data-do="signout"', 'line') + (A.extra ? A.extra() : '') + '</div>' };
+      row({ go: '/notify', t: 'What we tell you about', s: 'Alerts, texts and email' }) + row({ go: '/statistics', t: 'Statistics', s: A.R.stats === 'yes' ? 'On' : 'Off' }) + row({ go: '/documents', t: 'Documents' }) + row({ go: '/invite', t: 'Invite someone' }) + '</div>' + A.call() + btn('Sign out', 'data-do="signout"', 'line') + (A.extra ? A.extra() : '') + '</div>' };
   };
 })();
 </script>
@@ -1793,7 +1835,7 @@ window.INTAKE = {
   function text(name, attr) { return '<div class="field" data-field="' + name + '"><label for="f-' + name + '">' + esc(F[name].label) + '</label><input id="f-' + name + '" name="' + name + '" value="' + esc(A.R.friend.a[name] || '') + '" placeholder="' + esc(F[name].placeholder) + '" autocomplete="off" ' + (attr || '') + '>' + err(name) + '</div>'; }
   V.ask = function (n) {
     var S = A.R.friend, a = S.a; n = +n || 1; if (n > 1 && !S.amount) n = 1;
-    if (n === 1) return { bare: true, html: head(1) + '<form class="pad" data-submit="ask1" novalidate><h1 tabindex="-1">' + esc(Q.amount.ask) + '</h1><p id="am-h">' + esc(Q.amount.help) + '</p><div class="amount"><span>$</span><input id="am" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="0" aria-label="' + esc(Q.amount.ask) + '" aria-describedby="am-h am-e" value="' + money(S.amount) + '"></div><p class="err" id="am-e" role="alert" hidden>' + esc(Q.amount.error) + '</p><input class="range" id="rg" type="range" min="0" max="100000" step="1000" value="' + Math.min(S.amount, 1e5) + '" aria-label="' + esc(Q.amount.ask) + '"><p class="ends"><span>$0</span><span>$100,000+</span></p>' + btn(esc(Q.next), 'type="submit"') + '</form>' };
+    if (n === 1) return { bare: true, html: head(1) + '<form class="pad" data-submit="ask1" novalidate><h1 tabindex="-1">' + esc(Q.amount.ask) + '</h1><p id="am-h">' + esc(Q.amount.help) + '</p><div class="amount"><span>$</span><input id="am" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="0" aria-label="' + esc(Q.amount.ask) + '" aria-describedby="am-h am-e" value="' + money(S.amount) + '"></div><p class="err" id="am-e" role="alert" hidden>' + esc(Q.amount.error) + '</p><input class="range" id="rg" type="range" min="0" max="100000" step="1000" value="' + Math.min(S.amount, 1e5) + '" aria-label="' + esc(Q.amount.ask) + '"><p class="ends"><span>$0</span><span>$100,000+</span></p>' + btn(esc(Q.next), 'id="am-go" type="submit"' + (S.amount ? '' : ' disabled')) + '</form>' };
     if (n === 2) return { bare: true, html: head(2) + '<form class="pad" data-submit="ask2" novalidate><h1 tabindex="-1">' + esc(Q.titles[1]) + '</h1>' + pick('debt_count') + pick('debt_types', true) + pick('debt_stage') + pick('debt_security') + '<div class="field"><label for="f-n">' + esc(F.situation_notes.label) + '</label><textarea id="f-n" name="situation_notes" rows="3" maxlength="2000">' + esc(a.situation_notes || '') + '</textarea></div><p class="err" id="all-e" role="alert" hidden>' + esc(Q.alerts[0]) + '</p>' + btn(esc(Q.next), 'type="submit"') + '</form>' };
     return { bare: true, html: head(3) + '<form class="pad" data-submit="ask3" novalidate><h1 tabindex="-1">' + esc(Q.titles[2]) + '</h1>' + text('firstname') + text('lastname') + text('phone', 'type="tel" inputmode="tel"') + text('email', 'type="email" inputmode="email"') + text('zip', 'inputmode="numeric" maxlength="5"') +
       '<div class="field" data-field="residence_state"><label for="f-st">' + esc(F.residence_state.label) + '</label><select id="f-st" name="residence_state"><option value="">' + esc(F.residence_state.placeholder) + '</option>' + F.residence_state.options.map(function (o) { return '<option value="' + o.value + '"' + (a.residence_state === o.value ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></div>' +
@@ -1801,7 +1843,7 @@ window.INTAKE = {
   };
   /* the website's own rules: an amount, the marked questions, and the format of phone, email and zip */
   var TEST = { phone: /^\(\d{3}\) \d{3}-\d{4}$/, email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, zip: /^\d{5}$/ };
-  A.amount = function (v, typed) { var n = +String(v).replace(/\..*$/, '').replace(/\D/g, '').slice(0, 7); A.R.friend.amount = n; A.$('#am').value = money(n) + (!typed && n >= 1e5 ? '+' : ''); if (typed) A.$('#rg').value = Math.min(n, 1e5); if (n) { A.$('#am-e').hidden = true; A.$('#am').removeAttribute('aria-invalid'); } A.save(); };
+  A.amount = function (v, typed) { var n = +String(v).replace(/\..*$/, '').replace(/\D/g, '').slice(0, 7); A.R.friend.amount = n; A.$('#am-go').disabled = !n; A.$('#am').value = money(n) + (!typed && n >= 1e5 ? '+' : ''); if (typed) A.$('#rg').value = Math.min(n, 1e5); if (n) { A.$('#am-e').hidden = true; A.$('#am').removeAttribute('aria-invalid'); } A.save(); };
   A.answer = function (el) {
     var a = A.R.friend.a, n = el.name, v = el.value;
     if (n === 'phone') { v = v.replace(/\D/g, '').replace(/^1(?=\d{10})/, '').slice(0, 10); v = v.length < 4 ? v : v.length < 7 ? '(' + v.slice(0, 3) + ') ' + v.slice(3) : '(' + v.slice(0, 3) + ') ' + v.slice(3, 6) + '-' + v.slice(6); el.value = v; }
@@ -1882,6 +1924,7 @@ window.INTAKE = {
     el.innerHTML = '<div class="body' + (v.chat ? ' body--chat' : '') + (v.bare ? ' body--bare' : '') + '">' + v.html + '</div>' + (v.tab ? tabs([['home', '/home', 'home', 'Home'], ['case', '/case', 'case', 'My case'], ['messages', '/messages', 'msg', 'Messages'], ['payments', '/payments', 'pay', 'Payments']].concat(MORE), v.tab, r) : v.friendTab ? tabs([['review', '/review', 'home', 'Your review'], ['write', '/write', 'msg', 'Messages']], v.friendTab, r) : '');
     if (A.panels) A.panels(r, id); A.save();
     var c = A.$('#chat'); if (c) c.scrollTop = c.scrollHeight;
+    if (old !== key) A.count('screen', r);
     from = key; if (old !== null && old !== key) { A.$('.body').classList.add('in'); A.shut(true); if (Date.now() - (A.told || 0) > 400) A.$('#say').classList.remove('on'); if (A.place === 'web') scrollTo(0, 0); var h = A.$('#screen h1'); if (h) h.focus({ preventScroll: true }); }
   };
 
@@ -1894,7 +1937,7 @@ window.INTAKE = {
   };
   A.shut = function (quiet) { var w = A.$('#sheet'); if (w.hidden) return; w.hidden = true; w.innerHTML = ''; A.$('#screen').inert = false; if (!quiet && opener && opener.isConnected) opener.focus(); };
   Do.shut = function () { A.shut(); };
-  Do.call = function (el) { if (A.sample) A.tell('The preview makes no calls'); else location.href = el.href; };
+  Do.call = function (el) { A.count('action', 'call'); if (A.sample) A.tell('The preview makes no calls'); else location.href = el.href; };
 
   d.addEventListener('click', function (e) {
     if (e.target.id === 'sheet') return A.shut();
