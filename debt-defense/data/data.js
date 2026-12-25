@@ -14,7 +14,7 @@
 
   D.media.connected = {
     route: '/data/connected', ui: { safe: 'Click a platform or a line to read about it.' }, badge: '',
-    also: ['/ai/connected', 'See where an AI app fits in'],
+    also: [['/member/connected', 'See where the member area fits in'], ['/ai/connected', 'See where an AI app fits in']],
     title: 'How it is connected',
     lede: 'Five platforms, the website and the reports, with what passes between them.',
     states: { works: 'Works in the demo', ready: 'Connected, no data yet', yours: 'Set up in your project' },
@@ -114,7 +114,7 @@
     title: 'Data and reporting',
     lede: 'How the ads, the website and HubSpot are connected, and what you can read from them together.',
     body: D.parts.go([['/data/connected', 'How it is connected', 'A map of the platforms and what passes between them.'], ['/data/person', 'One person, five platforms', 'From the search to the first payment.'], ['/data/platforms', 'Inside the platforms', 'HubSpot, Tag Manager, Analytics, Google Ads and Search Console.'],
-      ['/data/results', 'What each ad cost', 'Per click, per inquiry and per client.'], ['/data/clients', 'From click to client', 'Seven Google campaigns, followed to the first payment.']]) + D.parts.ask([['data-real', 'What is real here?']])
+      ['/data/results', 'What each ad cost', 'Per click, per inquiry and per client.'], ['/data/clients', 'From click to client', 'Seven Google campaigns, followed to the first payment.'], ['/member/reports', 'What the member area tells you', 'Who signs in, what clients ask for and whom they invite.']]) + D.parts.ask([['data-real', 'What is real here?']])
   };
   D.info['data-real'] = ['What is real here?', D.parts.p('The website, HubSpot, Tag Manager, Analytics and Search Console are real accounts, and they are connected the way the map shows. The Google Ads account is real too, but it is a test account. It holds the campaigns and can\'t show them to anyone.', 'All people and results are invented. A screen that has invented numbers says so.', 'In your project the same connections are made in accounts that belong to your firm, and we test them with one real visit before the first ad runs.')];
 })();

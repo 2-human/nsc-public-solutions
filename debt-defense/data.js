@@ -1,14 +1,16 @@
 /* "Data and reporting": the map of the connections, one person across the platforms, and the platforms' screens. Layout and logic
  * only: the words are in data/data.js. The pages use the frame of the simulations (media.js). Two drawers: link:<id>, platform:<id>.
- * "How AI is connected" is a second map with the same code: words in data/ai.js, and the platforms are shared. */
+ * "How AI is connected" is a second map with the same code: words in data/ai.js, and the platforms are shared. The map of the member
+ * area is the third: member.js and data/member.js. */
 (function () {
   var H = Hub, esc = H.esc;
   function W(k) { return window.HUB_DATA.media[k]; }
   function M() { return W('connected'); }
   function A() { return W('aimap'); }
-  function plat(id) { return M().platforms[id] || A().platforms[id]; }
-  function link(id) { return M().links[id] || A().links[id]; }
-  function links() { return Object.assign({}, M().links, A().links); }
+  function maps() { return [M(), A(), W('membermap')]; }
+  function plat(id) { return Object.assign.apply(null, [{}].concat(maps().map(function (m) { return m.platforms; })))[id]; }
+  function links() { return Object.assign.apply(null, [{}].concat(maps().map(function (m) { return m.links; }))); }
+  function link(id) { return links()[id]; }
   function icons(id) { return [].concat(plat(id).by || []).map(function (o) { return M().owners[o].icon; }); }
 
   /* the company a platform belongs to */
@@ -42,6 +44,7 @@
   function mark(state) { return '<svg class="fl-key fl--' + state + '" viewBox="0 0 34 8" width="34" height="8" aria-hidden="true"><path class="fl-ink" d="M1 4H33"/></svg>'; }
   function row(id) { var l = link(id); return '<li><button type="button" class="xl-row" data-d="link:' + id + '"><b>' + esc(title(id)) + '</b><span>' + mark(l[3]) + esc(l[2]) + '</span></button></li>'; }
   function keys() { var m = M(); return '<ul class="fl-keys">' + Object.keys(m.states).map(function (s) { return '<li>' + mark(s) + esc(m.states[s]) + '</li>'; }).join('') + '</ul>'; }
+  H.xl.map = map; H.xl.keys = keys; H.xl.row = row; H.xl.logo = logo;   /* for member.js */
   /* the AI app in the middle: choosing a job leaves only the lines it uses */
   var aimap = {
     start: function (s) { s.of = 'all'; },
@@ -56,7 +59,7 @@
     start: function () {},
     draw: function (el) {
       var m = M();
-      el.querySelector('.md-stage').innerHTML = map(BOX, LINE, 592, m.words.map) + keys() + '<ul class="xl-rows fl-list">' + Object.keys(m.links).map(row).join('') + '</ul><p class="xl-go"><a href="#' + esc(m.also[0]) + '">' + esc(m.also[1]) + '</a></p>';   /* the list takes the place of the map on a phone */
+      el.querySelector('.md-stage').innerHTML = map(BOX, LINE, 592, m.words.map) + keys() + '<ul class="xl-rows fl-list">' + Object.keys(m.links).map(row).join('') + '</ul><p class="xl-go">' + m.also.map(function (a) { return '<a href="#' + esc(a[0]) + '">' + esc(a[1]) + '</a>'; }).join(' ') + '</p>';   /* the list takes the place of the map on a phone */
     },
     act: function () {}
   };

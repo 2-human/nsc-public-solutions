@@ -199,3 +199,10 @@
 @container xl-page (max-width:900px){.fl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container xl-page (max-width:520px){.fl-map{display:none}.fl-list{display:block;margin-top:14px}}
 @container xl-page (max-width:640px){.fl-cards{grid-template-columns:1fr}.fl-cards .pt-card--on{order:-1}.fl-shot{overflow-x:auto}.fl-shot .xl-shot{width:820px;box-shadow:none}}
+/* member area and app: the screens run in a frame of their own (app/), so nothing here reaches into them */
+.ma-frame{display:block;width:100%;border:0;background:transparent}.ma-frame--phone{height:800px}.ma-frame--website,.ma-frame--invitation{height:min(760px,82vh);background:#fff}
+.ma-phone{margin-top:18px}.md .pt-pick .pt-reset{margin-left:6px}.ma-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ma-t{width:100%;border-collapse:collapse;font-size:14px}.ma-t thead th{font-weight:400;font-size:12.5px;color:var(--hub-mute);text-align:left;padding:0 14px 8px 0}.ma-t tbody :is(th,td){border-top:1px solid var(--hub-line);padding:11px 14px 11px 0;text-align:left;vertical-align:middle}
+.ma-t tbody th{font-weight:500;width:30%}.ma-t td:nth-child(2){width:34%;white-space:nowrap}.ma-t td:last-child{color:var(--hub-mute);font-size:13px;padding-right:0}.ma-t i{display:inline-block;max-width:calc(100% - 52px);height:12px;margin-right:9px;border-radius:0 4px 4px 0;background:var(--hub-ink);vertical-align:-1px}.ma-t b{font-weight:600}
+@container xl-page (max-width:900px){.ma-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container xl-page (max-width:640px){.ma-cards{grid-template-columns:1fr}.ma-t thead{display:none}.ma-t tbody tr{display:block;border-top:1px solid var(--hub-line);padding:10px 0}.ma-t tbody :is(th,td){display:block;width:auto!important;border:0;padding:2px 0}}
