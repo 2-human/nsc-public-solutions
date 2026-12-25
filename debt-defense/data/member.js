@@ -9,7 +9,7 @@
   D.media.client = {
     route: '/member/client', ui: { safe: 'Invented people. What you do here stays on this page and is gone when you reload it.' }, badge: '',
     title: 'Use it as a client',
-    lede: 'Sign-in is already done. Open anything, write a message or send a photo, and see what reaches the firm.',
+    lede: 'Sign-in is already done. Open anything, write a message, send a photo or a PDF, and see what reaches the firm.',
     pickTitle: 'Client',
     pick: [['court', 'Taylor, in court'], ['returned', 'Felix, payment came back'], ['started', 'Owen, just started'], ['invited', 'Elena, invited someone'], ['friend', 'Riley, got a link']],
     placeTitle: 'Seen on', places: [['phone', 'The phone'], ['web', 'The website']],
@@ -40,7 +40,7 @@
       { name: 'Court date', play: 'date', title: 'The new date is on the phone', text: 'Someone at the firm changed one field on the debt. Taylor sees the new date and a short note from Nora.', go: 'Ask for another payment day' },
       { name: 'Payment', play: 'payment', title: 'Taylor asks to move a payment', text: 'Client service gets the request with both dates. The payment stays where it is until someone confirms.' }],
     about: ['Your team works in HubSpot and nowhere else. An attorney answers on the ticket, a paralegal changes the court date on the debt, and the client\'s screen follows.', 'A client\'s request always lands with a person. The ticket goes to whoever looks after that part of the case.', 'Some things a client can\'t do alone. Accepting an offer takes a typed name and then a call from the negotiator, who confirms it in writing.'],
-    note: 'On the demo website, messages, photos, payment requests and alert choices are saved in HubSpot exactly like this. Alerts on a phone need the app.',
+    note: 'On the demo website, messages, photos, PDFs, payment requests and alert choices are saved in HubSpot exactly like this. Alerts on a phone need the app.',
     needs: ['A name for each role in a case, so that every request has someone to go to.', 'An agreed time to answer. Clients who write expect a reply the same day or the next.']
   };
 
@@ -83,7 +83,7 @@
     },
     links: {
       mSee: ['hub', 'member', 'The case', 'works', 'Debts, court dates, payments, messages, and the documents your team marked to be shown.', 'Every time a page opens. There is no copy that could be out of date.', 'We signed in as the invented client Taylor, and every screen showed Taylor\'s records.'],
-      mAsk: ['member', 'hub', 'Requests', 'works', 'Messages, photos of letters, questions about an offer, a new payment day and the alerts a client wants.', 'At once. Each request is checked first: is this person signed in, and is this record theirs?', 'We sent a message, a photo and a payment request and found them in HubSpot. Asking for another client\'s record was refused.'],
+      mAsk: ['member', 'hub', 'Requests', 'works', 'Messages, photos or PDFs of letters, questions about an offer, a new payment day and the alerts a client wants.', 'At once. Each request is checked first: is this person signed in, and is this record theirs?', 'We sent a message, a photo and a payment request and found them in HubSpot. Asking for another client\'s record was refused.'],
       mSame: ['phoneapp', 'hub', 'Same records', 'yours', 'What the member area sends and shows, plus the alerts.', 'At once.', 'The app is a prototype and isn\'t connected. We would build it once clients use the member area.'],
       mShare: ['member', 'invited', 'Link', 'works', 'A code that says who invited, and the client\'s first name for the greeting. Both are taken out of the address when the page opens.', 'When a client shares it.', 'Each new client gets a code by itself.'],
       mForm: ['invited', 'hub', 'Answers', 'works', 'The answers, who invited, and whether that client may get a credit.', 'As soon as the questions are sent.', 'An invented person came through the page. The lead, the stage and the call task appeared by themselves.'],
@@ -122,6 +122,6 @@
     body: P.go([['/member/client', 'Use it as a client', 'Four clients, on the phone or on the website.'], ['/member/both', 'One case, seen from both sides', 'Court papers go in, an answer comes back.'], ['/member/invite', 'When a client invites someone', 'From a shared link to a credit on a payment.'],
       ['/member/connected', 'How it is connected', 'A map with HubSpot in the middle.'], ['/member/reports', 'What you can measure', 'Use, requests, payments and invitations.']]) + P.ask([['member-real', 'What is real here?'], ['member-private', 'Who can see a client\'s case?']])
   };
-  D.info['member-real'] = ['What is real here?', P.p('The member area is live on the demo website, and one invented client can sign in. Messages, photos, payment requests and alert choices are saved in HubSpot. The invitation page is live too, with the automation behind the credit.', 'The phone app is a prototype. It has the same screens, but it isn\'t connected and you can\'t download it.', 'On these pages you work with a copy. The people and their cases are invented, nothing you type leaves the page, and it is gone when you reload.') + P.to('/member/connected', 'See what is connected')];
+  D.info['member-real'] = ['What is real here?', P.p('The member area is live on the demo website, and one invented client can sign in. Messages, photos, PDFs, payment requests and alert choices are saved in HubSpot. The invitation page is live too, with the automation behind the credit.', 'The phone app is a prototype. It has the same screens, but it isn\'t connected and you can\'t download it.', 'On these pages you work with a copy. The people and their cases are invented, nothing you type leaves the page, and it is gone when you reload.') + P.to('/member/connected', 'See what is connected')];
   D.info['member-private'] = ['Who can see a client\'s case?', P.p('The client, after signing in, and the people at your firm who may open the record in HubSpot. A page is filled only with records that belong to the person who is signed in. We tested this by asking for another client\'s debt, payment and document, and each request was refused.', 'A document appears only after someone on your team marks it "Show to client". Photos a client sends are stored as private files. A link to one works for two minutes.', 'No code from Google runs on these pages. If a client agrees to statistics, Analytics learns which kinds of screens were opened, under a random code and without anything about the case.') + P.to('/member/reports', 'What you can still measure')];
 })();

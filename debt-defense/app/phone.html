@@ -1459,14 +1459,16 @@ window.INTAKE = {
   /* what the client reads when the answer is not a yes. Anything else: try again or call. */
   var WHY = {
     401: 'You have been signed out. Sign in again, then send it once more.', 409: 'Something changed since you opened this page. Reload it to see where things stand.',
-    many: 'You can send 10 at a time. Choose fewer.', 413: 'These are too big to send together. Send fewer at a time.', 415: 'We could not open that file. Send a photo or a PDF.'
+    many: 'You can send 10 at a time. Choose fewer.', 413: 'These are too big to send together. Send fewer at a time.', pdf: 'This PDF is too big. Send one of up to 3 MB, or photos of the pages.', 415: 'We could not open that file. Send a photo or a PDF.'
   };
   /* The server takes text only, so a file is sent as base64. A photo is made smaller first: 1,800 pixels keeps a page of print readable. */
+  /* some phones give a PDF no type, only its name */
+  A.isPdf = function (f) { return f.type === 'application/pdf' || !f.type && /\.pdf$/i.test(f.name); };
   A.pack = function (files) {
     var total = 0, big = 3400000; if (files.length > 10) return Promise.reject(new Error('many'));
     var text = function (blob) { return new Promise(function (yes, no) { var f = new FileReader(); f.onload = function () { yes(f.result.split(',')[1]); }; f.onerror = no; f.readAsDataURL(blob); }); };
     var smaller = function (f) {
-      if (f.type === 'application/pdf') return Promise.resolve(f);
+      if (A.isPdf(f)) return f.size > big ? Promise.reject(new Error('pdf')) : Promise.resolve(f);
       return createImageBitmap(f, { imageOrientation: 'from-image' }).then(function (p) {
         var k = Math.min(1, 1800 / Math.max(p.width, p.height)), c = document.createElement('canvas'); c.width = Math.round(p.width * k); c.height = Math.round(p.height * k);
         var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(p, 0, 0, c.width, c.height); p.close();
@@ -1481,7 +1483,7 @@ window.INTAKE = {
 
   var P = {
     home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', case: '<path d="M3 7h7l2 2h9v11H3z"/>', msg: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>', pay: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18"/>',
-    bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>', back: '<path d="M15 5l-7 7 7 7"/>', go: '<path d="M9 5l7 7-7 7"/>', cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>', send: '<path d="M4 12l16-8-6 16-3-7z"/>',
+    bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>', back: '<path d="M15 5l-7 7 7 7"/>', go: '<path d="M9 5l7 7-7 7"/>', cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>', clip: '<path d="M20 11.500l-8 8a5 5 0 01-7-7l8.500-8.500a3.300 3.300 0 014.700 4.700l-8.500 8.500a1.700 1.700 0 01-2.400-2.400l7.700-7.700"/>', send: '<path d="M4 12l16-8-6 16-3-7z"/>',
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1.5 1.5 0 01-1.5 1.5A15.500 15.500 0 013.500 5.500 1.500 1.500 0 015 4z"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/>',
     check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', face: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'
   };
@@ -1552,7 +1554,7 @@ window.INTAKE = {
     if (!A.active()) return w;
     if (b) w.push({ h: 'Your ' + day(b.due_date) + ' payment came back.', p: A.card(b) ? 'The card we have on file has expired. Call us with a new one and your program carries on.' : 'The bank did not release the money. Choose a new day and your program carries on.', b: A.card(b) ? 'See what to do' : 'Choose a new day', go: '/returned' });
     R.debts.forEach(function (d) { if (A.offerState(d) === 'open') w.push({ h: A.name(d) + ' made you an offer.', p: 'They would settle your ' + usd(d.current_balance) + ' debt for ' + usd(d.settlement_offer) + '. Nothing is agreed until you say so.', b: 'Read the offer', go: '/offer/' + d.id, s: usd(d.settlement_offer) + ' for a debt of ' + usd(d.current_balance) }); });
-    R.debts.forEach(function (d) { if (A.needsPapers(d)) { var due = d.answer_deadline >= R.today; w.push({ h: due ? 'Your answer to the court is due ' + day(d.answer_deadline) + '.' : 'We need your court papers.', p: A.staff('attorney').name + ', your attorney, ' + (due ? 'is preparing it and ' : '') + 'needs a photo of your court papers.', b: 'Send the court papers', do: 'attach', arg: 'attorney:' + d.id, s: A.first('attorney') + ' needs a photo of them', t: 'Send your court papers', go: '/debt/' + d.id }); } });
+    R.debts.forEach(function (d) { if (A.needsPapers(d)) { var due = d.answer_deadline >= R.today; w.push({ h: due ? 'Your answer to the court is due ' + day(d.answer_deadline) + '.' : 'We need your court papers.', p: A.staff('attorney').name + ', your attorney, ' + (due ? 'is preparing it and ' : '') + 'needs your court papers. Send photos or a PDF.', b: 'Send the court papers', do: 'attach', arg: 'attorney:' + d.id, s: 'Photos or a PDF for ' + A.first('attorney'), t: 'Send your court papers', go: '/debt/' + d.id }); } });
     return w;
   }
   function calm() {
@@ -1597,7 +1599,7 @@ window.INTAKE = {
     if (A.suit(d) && !o) {
       var pap = A.papers(d), filed = d.answer_filed_date, need = A.needsPapers(d), late = d.answer_deadline && d.answer_deadline < A.R.today, L = [];
       if (d.served_date) L.push(['done', 'You were served', day(d.served_date, 1)]);
-      if (need) L.push(['now', att + ' needs your court papers', 'A photo of every page, front and back']); else if (pap) L.push(['done', att + ' has your court papers', sent(pap.sent_date)]);
+      if (need) L.push(['now', att + ' needs your court papers', 'Every page, front and back']); else if (pap) L.push(['done', att + ' has your court papers', sent(pap.sent_date)]);
       if (d.debt_status === 'judgment' || d.debt_status === 'garnishment') L.push(['now', d.debt_status === 'judgment' ? 'The court decided' : 'Money is taken from your pay', att + ' is working on what comes next']);
       else {
         if (filed) L.push(['done', 'We answered the court', day(filed, 1)]); else if (d.answer_deadline) L.push([need ? 'next' : 'now', 'We answer the court', late ? 'Ask ' + att + ' about this step' : 'Due ' + day(d.answer_deadline, 1)]);
@@ -1620,11 +1622,11 @@ window.INTAKE = {
   function docLine(d) { return d.document_status === 'signed' && d.signed_date ? 'Signed ' + day(d.signed_date, 1) : d.from_client ? 'You sent this ' + (d.on === A.R.today ? 'today' : day(d.on)) : day(d.on, 1); }
   V.documents = function () {
     var L = A.docs();
-    return { tab: 'case', html: bar('Documents', '/case') + '<div class="pad">' + (L.length ? '<div class="rows">' + L.map(function (d) { return row({ go: '/doc/' + d.id, lead: A.pic('doc'), t: d.document_name, s: docLine(d) }); }).join('') + '</div>' : '<p>Letters and agreements appear here when we have them.</p>') + btn(icon('cam') + 'Add a photo of a letter', 'data-do="attach" data-arg="service"', 'line') + '</div>' };
+    return { tab: 'case', html: bar('Documents', '/case') + '<div class="pad">' + (L.length ? '<div class="rows">' + L.map(function (d) { return row({ go: '/doc/' + d.id, lead: A.pic('doc'), t: d.document_name, s: docLine(d) }); }).join('') + '</div>' : '<p>Letters and agreements appear here when we have them.</p>') + btn(icon('clip') + 'Add a photo or PDF', 'data-do="attach" data-arg="service"', 'line') + '</div>' };
   };
   V.doc = function (id) {
     var d = A.docs().filter(function (x) { return x.id === id; })[0]; if (!d) return V.documents();
-    return { tab: 'case', html: bar(d.document_name, '/documents') + '<div class="pad"><p class="fine">' + esc(docLine(d)) + '</p>' + (!A.sample && d.document_file && MEMBER.send_to ? String(d.document_file).split(';').map(function (f, i, all) { return '<a class="btn" href="' + esc(MEMBER.send_to + '?document=' + encodeURIComponent(d.id) + '&n=' + (i + 1)) + '" target="_blank" rel="noopener">' + (all.length > 1 ? 'Open photo ' + (i + 1) : 'Open the document') + '</a>'; }).join('') : A.sample ? '<div class="paper"><b>Merrowfield Legal, P.C.</b><h2>' + esc(d.document_name) + '</h2><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><p>Sample document</p></div>' : '<p>This document is not here yet. Write to ' + esc(A.first('service')) + ' and you will get it.</p>') + '</div>' };
+    return { tab: 'case', html: bar(d.document_name, '/documents') + '<div class="pad"><p class="fine">' + esc(docLine(d)) + '</p>' + (!A.sample && d.document_file && MEMBER.send_to ? String(d.document_file).split(';').map(function (f, i, all) { return '<a class="btn" href="' + esc(MEMBER.send_to + '?document=' + encodeURIComponent(d.id) + '&n=' + (i + 1)) + '" target="_blank" rel="noopener">' + (all.length > 1 ? 'Open file ' + (i + 1) : 'Open the document') + '</a>'; }).join('') : A.sample ? '<div class="paper"><b>Merrowfield Legal, P.C.</b><h2>' + esc(d.document_name) + '</h2><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><p>Sample document</p></div>' : '<p>This document is not here yet. Write to ' + esc(A.first('service')) + ' and you will get it.</p>') + '</div>' };
   };
 
   /* messages */
@@ -1641,9 +1643,9 @@ window.INTAKE = {
   function bubbles(t, name) {
     var on = ''; if (!t.length) return '<p class="empty">Write to ' + esc(name) + ' about anything in your case.</p>';
     return t.map(function (m, i) { var d = m.on !== on ? '<p class="day">' + A.when(m.on) + '</p>' : ''; on = m.on;
-      return d + '<div class="msg' + (m.from === 'me' ? ' msg--me' : '') + '">' + (m.photo ? '<span class="shots" aria-hidden="true">' + '<i></i>'.repeat(Math.min(4, parseInt((/(\d+) photo/.exec(m.photo) || [0, 1])[1], 10))) + '</span>' + esc(m.photo) : esc(m.text)) + '</div>' + (m.from === 'me' && i === t.length - 1 ? '<p class="seen">Delivered</p>' : ''); }).join('');
+      return d + '<div class="msg' + (m.from === 'me' ? ' msg--me' : '') + '">' + (m.photo ? '<span class="shots" aria-hidden="true">' + '<i></i>'.repeat(Math.min(4, (m.photo.match(/\d+(?= (photo|PDF))/g) || [1]).reduce(function (n, x) { return n + Number(x); }, 0))) + '</span>' + esc(m.photo) : esc(m.text)) + '</div>' + (m.from === 'me' && i === t.length - 1 ? '<p class="seen">Delivered</p>' : ''); }).join('');
   }
-  function writer(k) { return '<form class="writer" data-submit="send" data-arg="' + k + '"><button class="icon" type="button" data-do="attach" data-arg="' + k + '" aria-label="Add a photo">' + icon('cam') + '</button><textarea rows="1" aria-label="Your message" placeholder="Write a message"></textarea><button class="icon icon--on" type="submit" aria-label="Send">' + icon('send') + '</button></form>'; }
+  function writer(k) { return '<form class="writer" data-submit="send" data-arg="' + k + '"><button class="icon" type="button" data-do="attach" data-arg="' + k + '" aria-label="Add a photo or PDF">' + icon('clip') + '</button><textarea rows="1" aria-label="Your message" placeholder="Write a message"></textarea><button class="icon icon--on" type="submit" aria-label="Send">' + icon('send') + '</button></form>'; }
   A.chatParts = { bubbles: bubbles, writer: writer };
   Do.send = function (el, k) {
     var f = el.querySelector('textarea'), t = f.value.trim(), me = A.R.contact.firstname; if (!t) { f.focus(); return; }
@@ -1651,19 +1653,22 @@ window.INTAKE = {
     if (A.U.who === 'friend') { A.R.friend.thread.push({ from: 'me', on: A.R.today, text: t }); A.log(A.R.friend.a.firstname + ' wrote a message', 'Tickets › Client service, on the new contact'); A.save(); return after(); }
     A.act('message', { to: k, text: t }, function (R) { R.tickets.push(A.ticket('message', k, { client_request: t })); }, [me + ' wrote to ' + A.staff(k).name, 'Tickets › Client service, assigned to ' + A.staff(k).name], after);
   };
-  /* photos: arg is the person, or the person and the debt the court papers belong to */
+  /* photos and PDFs: arg is the person, or the person and the debt the court papers belong to; in the preview also "pdf" */
   Do.attach = function (el, k) { A.sheet('photo', k); };
   Sh.photo = function (k) {
     var court = k.indexOf(':') > 0, many = court ? '4 sample photos' : 'a sample photo';
-    return { title: court ? 'Photograph the court papers' : 'Add a photo', html: '<p>' + (court ? 'Lay each page flat, one photo per side. ' : '') + (A.sample ? 'In this preview a sample photo is used, and your camera stays off.' : '') + '</p>' + (A.sample ? '<div class="shots shots--big" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' + btn('Send ' + many, 'data-do="photo" data-arg="' + k + '"') :
-      '<form data-submit="photo" data-arg="' + k + '"><label for="fl">Photos</label><input id="fl" type="file" accept="image/*,application/pdf" multiple required>' + btn('Send', 'type="submit"') + '</form>') };
+    var tip = court ? 'Send every page, front and back. ' : '';
+    return { title: court ? 'Send the court papers' : 'Add a photo or PDF', html: '<p>' + tip + (A.sample ? 'In this preview a sample is used, and your camera stays off.' : 'Up to 10 files at a time. PDFs can be up to 3 MB together.') + '</p>' + (A.sample ? '<div class="shots shots--big" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' + btn('Send ' + many, 'data-do="photo" data-arg="' + k + '"') + btn('Send a sample PDF', 'data-do="photo" data-arg="' + k + (court ? '' : ':') + ':pdf"', 'line') :
+      '<form data-submit="photo" data-arg="' + k + '"><label for="fl">Photos or PDFs</label><input id="fl" type="file" accept="image/*,application/pdf" multiple required>' + btn('Send', 'type="submit"') + '</form>') };
   };
+  /* "2 photos and 1 PDF". The server writes the same words (member-request.js, "kinds") */
+  function kinds(photos, pdfs) { return [photos && photos + (photos === 1 ? ' photo' : ' photos'), pdfs && pdfs + (pdfs === 1 ? ' PDF' : ' PDFs')].filter(Boolean).join(' and '); }
   Do.photo = function (el, arg) {
-    var x = arg.split(':'), k = x[0], d = x[1] || '', input = el.querySelector && el.querySelector('input'), n = input ? input.files.length : d ? 4 : 1, label = (d ? 'Court papers, ' : 'A letter, ') + (n === 1 ? '1 photo' : n + ' photos');
+    var x = arg.split(':'), k = x[0], d = x[1] || '', input = el.querySelector && el.querySelector('input'), n = input ? input.files.length : d && !x[2] ? 4 : 1, pdfs = input ? [].filter.call(input.files, A.isPdf).length : x[2] ? 1 : 0, label = (d ? 'Court papers, ' : 'A letter, ') + kinds(n - pdfs, pdfs);
     A.act('photo', { to: k, about: d, files: input ? [].slice.call(input.files) : null }, function (R, back) {
       R.documents.push({ id: back.id || A.id(), document_file: back.document_file || '', document_name: label, document_category: d ? 'summons' : 'client_upload', document_status: 'uploaded', sent_date: R.today, client_record_id: d, show_to_client: true, from_client: true });
       R.tickets.push(A.ticket('letter_or_summons_received', k, { client_request: label, photos: label, client_record_id: d }));
-    }, [A.R.contact.firstname + (d ? ' sent the court papers' : ' sent a photo of a letter'), 'Client documents, with a ticket for ' + A.staff(k).name], function () { A.shut(); A.go('/thread/' + k); A.tell(n === 1 ? 'Photo sent' : 'Photos sent'); });
+    }, [A.R.contact.firstname + (d ? ' sent the court papers' : ' sent ' + (pdfs ? 'a PDF' : 'a photo of a letter')), 'Client documents, with a ticket for ' + A.staff(k).name], function () { A.shut(); A.go('/thread/' + k); A.tell(!pdfs ? (n === 1 ? 'Photo sent' : 'Photos sent') : n === 1 ? 'PDF sent' : 'Files sent'); });
   };
 
   /* payments */
