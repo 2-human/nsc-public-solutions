@@ -1678,7 +1678,7 @@ window.INTAKE = {
   };
   /* Photos and PDFs. arg is the person who gets them, or the person and the debt the court papers belong to, or "docs": then the type decides.
      The types are options of "Category" on the client document in HubSpot. The server has the same list (member-request.js, "KINDS"). */
-  var KINDS = [['letter', 'Letter from a creditor or collector', 'A letter'], ['summons', 'Court papers', 'Court papers'], ['settlement', 'Settlement offer', 'A settlement offer'], ['credit_report', 'Credit report', 'A credit report'], ['agreement', 'Signed agreement', 'A signed agreement'], ['other', 'Other', 'A document']];
+  var KINDS = [['letter', 'Letter from a creditor or collector', 'A letter'], ['summons', 'Court papers', 'Court papers'], ['settlement', 'Settlement offer', 'A settlement offer'], ['credit_report', 'Credit report', 'A credit report'], ['outside_agreement', 'Agreement with another company', 'An agreement'], ['other', 'Other', 'A document']];
   Do.attach = function (el, k) { A.sheet('photo', k); };
   Sh.photo = function (k) {
     var court = k.indexOf(':') > 0, off = court && A.sample ? '' : ' disabled', send = 'data-do="photo" data-arg="' + k + '"';
